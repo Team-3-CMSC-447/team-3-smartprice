@@ -4,10 +4,16 @@
 
 
 ## Environment
-For VS Code, you may find the plugins `Pretty TypeScript Errors` and `Code Spell Checker` helpful.
+- Install Node.js -> `https://nodejs.org/en`. This gives you node, and NPM (node package manager).
+- For VS Code, you may find the plugins `Pretty TypeScript Errors` and `Code Spell Checker` helpful.
 
-### Installation
-Install Node.js -> `https://nodejs.org/en`. This gives you node, and NPM (node package manager).
+## Installation
+Make sure you cd into the `smart-price` directory before running npm commands!
+
+### SQLite
+Install the SQLite driver with these commands:
+- `npm install better-sqlite3`
+- `npm install -D @types/better-sqlite3`
 
 
 ## Deployment
