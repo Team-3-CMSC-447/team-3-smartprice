@@ -8,12 +8,8 @@
 - For VS Code, you may find the plugins `Pretty TypeScript Errors` and `Code Spell Checker` helpful.
 
 ## Installation
-Make sure you cd into the `smart-price` directory before running npm commands!
-
-### SQLite
-Install the SQLite driver with these commands:
-- `npm install better-sqlite3`
-- `npm install -D @types/better-sqlite3`
+To install all dependencies, run `npm install` from the top level.
+If you get an error, add the flag `--legacy-peer-deps`.
 
 
 ## Deployment
