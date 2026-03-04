@@ -10,14 +10,16 @@ if (!fs.existsSync(dbDir)) {
 
 const dbPath = path.join(dbDir, "app.db");
 
+/** The database instance which can be used by DAOs */
 export const db = new Database(dbPath);
 
-// TODO: Work in progress, schema isnt fully figured out yet
+// Initialize the schema. Every action here should handle duplicates (like using IF NOT EXISTS)
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
-    name TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )
