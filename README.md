@@ -4,10 +4,12 @@
 
 
 ## Environment
-For VS Code, you may find the plugins `Pretty TypeScript Errors` and `Code Spell Checker` helpful.
+- Install Node.js -> `https://nodejs.org/en`. This gives you node, and NPM (node package manager).
+- For VS Code, you may find the plugins `Pretty TypeScript Errors` and `Code Spell Checker` helpful.
 
-### Installation
-Install Node.js -> `https://nodejs.org/en`. This gives you node, and NPM (node package manager).
+## Installation
+To install all dependencies, run `npm install` from the top level.
+If you get an error, add the flag `--legacy-peer-deps`.
 
 
 ## Deployment
