@@ -3,18 +3,6 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-// Start of debug --------------------
-interface testUser {
-    username: string
-    password: string
-}
-
-const newUser: testUser = {
-    username: 'Alex',
-    password: '123abc'
-}
-// End of debug ----------------------
-
 export default function LoginPage() {
     const router = useRouter()
     const [error, setError] = useState('')
