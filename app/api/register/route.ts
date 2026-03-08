@@ -10,10 +10,10 @@ import { NextResponse } from "next/server";
  */
 export async function POST(req: Request) {
   try {
-    const { email, username, password } = await req.json();
+    const { email, username, password, name } = await req.json();
 
     // If a field is missing
-    if (!email || !username || !password) {
+    if (!email || !username || !password || !name) {
       return NextResponse.json(
         { error: "Missing required fields." },
         { status: 400 }
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     // TODO: Enforce name limits, email regex, password minimums, etc. before calling create user!
 
     // At this point, all inputs should be sanitized!
-    const user = createUser(email, username, password);
+    const user = createUser(email, username, password, name);
     
     // If failed for whatever reason, like violating a uniqueness constraint
     if(!user) {

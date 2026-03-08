@@ -13,10 +13,14 @@ const dbPath = path.join(dbDir, "app.db");
 export const db = new Database(dbPath);
 
 // TODO: Work in progress, schema isnt fully figured out yet
+// Database now contains id, email, username, password hash, full name, creation date, and update date
 db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
+  DROP TABLE IF EXISTS users;
+  CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL UNIQUE,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
     name TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
