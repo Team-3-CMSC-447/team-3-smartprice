@@ -10,6 +10,7 @@ if (!fs.existsSync(dbDir)) {
 
 const dbPath = path.join(dbDir, "app.db");
 
+/** The database instance which can be used by DAOs */
 export const db = new Database(dbPath);
 
 // TODO: Work in progress, schema isnt fully figured out yet
@@ -18,6 +19,8 @@ db.exec(`
   DROP TABLE IF EXISTS users;
   CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     username TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
