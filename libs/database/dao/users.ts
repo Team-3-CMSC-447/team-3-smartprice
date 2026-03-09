@@ -29,10 +29,10 @@ const SALT_ROUNDS = 12;
  * @param password The password, in plaintext.
  * @returns The user object, if successful.
  */
-export function createUser(email: string, username: string, password: string): User | null {
+export function createUser(email: string, username: string, password: string, name: string): User | null {
   const passwordHash = bcrypt.hashSync(password, SALT_ROUNDS);
-  const stmt = db.prepare(`INSERT INTO users (email, username, password_hash) VALUES (?, ?, ?)`);
-  const result = stmt.run(email, username, passwordHash);
+  const stmt = db.prepare(`INSERT INTO users (email, username, password_hash, name) VALUES (?, ?, ?, ?)`);
+  const result = stmt.run(email, username, passwordHash, name);
   return getUserById(result.lastInsertRowid as number);
 }
 
