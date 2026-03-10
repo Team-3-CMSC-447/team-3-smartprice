@@ -60,15 +60,15 @@ describe("Users DAO Tests", () => {
     expect(user).not.toBeNull();
 
     // confirm the user can be gotten
-    expect(getUserById(user?.id!)).not.toBeNull;
-    expect(getUserByUsername("johndoe")).not.toBeNull;
+    expect(getUserById(user?.id!)).not.toBeNull();
+    expect(getUserByUsername("johndoe")).not.toBeNull();
 
     // delete the user
     deleteUserById(user?.id!);
 
     // check if the user is returned by any getter
-    expect(getUserById(user?.id!)).toBeNull;
-    expect(getUserByUsername("johndoe")).toBeNull;
+    expect(getUserById(user?.id!)).toBeNull();
+    expect(getUserByUsername("johndoe")).toBeNull();
   });
 
 });
