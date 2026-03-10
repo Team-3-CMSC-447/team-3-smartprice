@@ -6,7 +6,6 @@ afterEach(() => {
   clearDatabaseData();
 });
 
-// User DAO tests
 describe("Users DAO Tests", () => {
 
   // Test 1: Creates a valid user, then tries getting it and ensures values match.

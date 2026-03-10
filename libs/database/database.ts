@@ -118,11 +118,11 @@ function initDb() {
 // For testing use only!
 export function clearDatabaseData() {
   // Delete all entries under each table
-  db.prepare(`DELETE FROM users`).run();
-  db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM product_prices`).run();
   db.prepare(`DELETE FROM user_cart_items`).run();
+  db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM user_search_history`).run();
+  db.prepare(`DELETE FROM users`).run();
 }
 
 initDb();
