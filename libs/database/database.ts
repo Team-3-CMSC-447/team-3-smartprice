@@ -89,4 +89,12 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 
   );
+
+  -- Search history for logged in users
+  CREATE TABLE IF NOT EXISTS user_search_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users,
+  term TEXT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 `);
