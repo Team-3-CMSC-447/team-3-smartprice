@@ -21,24 +21,27 @@ export interface Cart {
  * Adds a product to a user's cart.
  * @param user_id The user ID
  * @param product_id The product ID to add
- * @returns The cart item's ID.
+ * @returns The cart item's ID. Or null if failed.
  */
-export function addItemToUserCart(user_id: number, product_id: number): number {
+export function addItemToUserCart(user_id: number, product_id: number): number | null {
   const stmt = db.prepare(`INSERT INTO user_cart_items (user_id, product_id) VALUES (?, ?)`);
   const result = stmt.run(user_id, product_id);
+  if(!result) return null;
   return result.lastInsertRowid as number;
 }
 
 /**
  * Returns the user's `Cart` containing all `CartItems`.
  * @param user_id The user ID.
- * @returns A `Cart` object containing the user's cart items. Should not be null, unless user_id is wrong. Sorted newest -> oldest.
+ * @returns A `Cart` object containing the user's cart items, sorted newest -> oldest. Null only if request failed.
  */
-export function getUserCart(user_id: number): Cart {
+export function getUserCart(user_id: number): Cart | null {
   const stmt = db.prepare(`SELECT * FROM user_cart_items WHERE user_id = ? ORDER BY created_at DESC`);
-  const rows = stmt.all(user_id) as CartItem[];
+  const rows = stmt.all(user_id);
+  // If query failed, return null
+  if(rows === null || rows === undefined) return null;
   // Wrap result in a Cart object.
-  return {user_id, items: rows} as Cart;
+  return { user_id, items: rows as CartItem[] } as Cart;
 }
 
 /**

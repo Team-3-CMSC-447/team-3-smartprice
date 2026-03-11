@@ -33,13 +33,16 @@ export function createUser(email: string, username: string, password: string, na
   const passwordHash = bcrypt.hashSync(password, SALT_ROUNDS);
   const stmt = db.prepare(`INSERT INTO users (email, username, password_hash, name) VALUES (?, ?, ?, ?)`);
   const result = stmt.run(email, username, passwordHash, name);
+  if(!result) return null;
   return getUserById(result.lastInsertRowid as number);
 }
 
 /** Gets a user by their username. */
 export function getUserByUsername(username: string): User | null {
   const stmt = db.prepare(`SELECT * FROM users WHERE username = ?`);
-  return stmt.get(username) as User | null;
+  const result = stmt.get(username);
+  if(!result) return null;
+  return result as User;
 }
 
 /**
@@ -56,7 +59,9 @@ export function verifyUsernamePassword(username: string, plainPassword: string):
 /** Gets a user by their user ID */
 export function getUserById(id: number): User | null {
   const stmt = db.prepare(`SELECT * FROM users WHERE id = ?`);
-  return stmt.get(id) as User | null;
+  const result = stmt.get(id);
+  if(!result) return null;
+  return result as User;
 }
 
 /** Deletes a user by their user ID */
