@@ -1,4 +1,4 @@
-/**
+/*
  * SerpAPI utility functions for searching Google Shopping
  */
 
@@ -42,10 +42,10 @@ interface SerpAPIResponse {
   };
 }
 
-/**
+/*
  * Call SerpAPI Google Shopping search to get product information
  * @param query - The product search query
- * @param options - Optional parameters (num results, start index)
+ * @param options - Optional parameters (num results, start index, etc)
  * @returns The full SerpAPI response with shopping results
  */
 export async function searchGoogleShopping(

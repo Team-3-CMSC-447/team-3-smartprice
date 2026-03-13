@@ -1,15 +1,21 @@
 import { searchGoogleShopping, getShoppingResults } from "@/libs/serpapi";
 import { NextResponse } from "next/server";
 
-/**
- * GET /api/search
+
+/* GET /api/search
  * Search for products using Google Shopping API via SerpAPI
  * Query parameters:
  *   - q: The product search query (required)
  *   - num: Number of results to return (optional, default: 10)
  *   - start: Starting index for pagination (optional, default: 0)
  *   - format: Response format - 'full' for all data or 'products' for just results (optional, default: 'products')
+ * 
+ * Example requests:
+ *   GET /api/search?q=laptop&num=5
+ *   GET /api/search?q=smartphone&format=full
+ *   GET /api/search?q=headphones&start=10&num=20
  */
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -81,6 +87,14 @@ export async function GET(req: Request) {
  *   - num: Number of results (optional)
  *   - start: Starting index for pagination (optional)
  *   - format: Response format (optional)
+ * 
+ * Expected JSON body:
+ * {
+ *   "q": "laptop",
+ *   "num": 5,
+ *   "start": 0,
+ *   "format": "products"
+ * }
  */
 export async function POST(req: Request) {
   try {
