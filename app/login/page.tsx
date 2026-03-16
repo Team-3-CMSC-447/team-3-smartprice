@@ -11,6 +11,7 @@ List of functions:
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import styles from "./page.module.css";
 
 export default function LoginPage() {
     const router = useRouter()
@@ -42,37 +43,32 @@ export default function LoginPage() {
 
     // Page setup
     return (
-        <div style={{
-            display: 'flex', 
-            justifyContent: 'horizontal', 
-            alignItems: 'center', 
-            height: '100vh', 
-            maxWidth: '350px', 
-            padding: '1rem', 
-            margin: '0 auto'}}>
-            <form onSubmit={handleLogin}>
-                <div style={{marginBottom: '1rem'}}>
-                    <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} style={{width: '100%', padding: '0.5rem'}}/>
-                </div>
-                <div style={{marginBottom: '1rem'}}>
-                    <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} style={{width: '100%', padding: '0.5rem'}}/>
-                </div>
-                <button type="submit" style={{width: '300px', padding: '0.5rem 1rem'}}>
-                    Sign In
-                </button>
-                {error && (
-                    <p style={{color: "red"}}>
-                        {error}
-                    </p>
-                )}
-                <div>
-                    <p>
-                        <Link href="/register" style={{ color: 'DodgerBlue', textDecoration: 'underline' }}>
-                        Sign up
-                        </Link>
-                    </p>
-                </div>
-            </form>
+        <div className={styles.main}>
+            <div className={styles.box}>
+                <form onSubmit={handleLogin}>
+                    <div className={styles.spacing}>
+                        <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} className={styles.input}/>
+                    </div>
+                    <div className={styles.spacing}>
+                        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className={styles.input}/>
+                    </div>
+                    <button type="submit" className={styles.submit}>
+                        Sign In
+                    </button>
+                    {error && (
+                        <p className={styles.error}>
+                            {error}
+                        </p>
+                    )}
+                    <div>
+                        <p>
+                            <Link href="/register" style={{ color: 'DodgerBlue', textDecoration: 'underline' }}>
+                            Sign up
+                            </Link>
+                        </p>
+                    </div>
+                </form>
+            </div>
         </div>
     )
 }
