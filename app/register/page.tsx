@@ -5,7 +5,7 @@ List of functions:
     - adds new entry to the database while combining first + last name
 */
 
-'use client'
+"use client";
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -15,39 +15,35 @@ export default function RegisterPage() {
     const router = useRouter()
     const [error, setError] = useState('')
 
-    // Collect user input
-    const [firstname, setFirstname] = useState('')
-    const [lastname, setLastname] = useState('')
-    const [email, setEmail] = useState('')
-    const [username, setUsername] = useState('')
-    const [password, setPassword] = useState('')
+  // Collect user input
+  const [firstname, setFirstname] = useState("");
+  const [lastname, setLastname] = useState("");
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
-    // Handle registration
-    const handleRegister = async (e: React.FormEvent) => {
-        e.preventDefault()
-        
-        // If all fields are missing, deny registration
-        if (!firstname || !lastname || !email || !username || !password) {
-            setError("One or more fields are empty")
-            return
-        }
+  // Handle registration
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-        // Try storing credentials into database
-        const name = `${firstname} ${lastname}`
-        const res = await fetch("/api/register", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({email, username, password, name})
-        })
+    // If all fields are missing, deny registration
+    if (!firstname || !lastname || !email || !username || !password) {
+      setError("One or more fields are empty");
+      return;
+    }
 
-        // Registration failure
-        if (!res.ok) {
-            setError("Registration failed")
-            return
-        }
+    // Try storing credentials into database
+    const name = `${firstname} ${lastname}`;
+    const res = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, username, password, name }),
+    });
 
-        // Redirect to login page
-        router.push("/login")
+    // Registration failure
+    if (!res.ok) {
+      setError("Registration failed");
+      return;
     }
 
     // Page setup
@@ -81,5 +77,14 @@ export default function RegisterPage() {
                 </form>
             </div>
         </div>
-    )
+        <button
+          type="submit"
+          style={{ width: "300px", padding: "0.5rem 1rem" }}
+        >
+          Sign up
+        </button>
+        {error && <p style={{ color: "red" }}>{error}</p>}
+      </form>
+    </div>
+  );
 }

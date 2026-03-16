@@ -6,7 +6,7 @@ List of functions:
     - accept or deny entry
 */
 
-'use client'
+"use client";
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -14,31 +14,27 @@ import Link from 'next/link'
 import styles from "./page.module.css";
 
 export default function LoginPage() {
-    const router = useRouter()
-    const [error, setError] = useState('')
+  const router = useRouter();
+  const [error, setError] = useState("");
 
-    // Collect user input
-    const [username, setUsername] = useState('')
-    const [password, setPassword] = useState('')
+  // Collect user input
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
-    // Verify credential
-    const handleLogin = async (e: React.FormEvent) => {
-        e.preventDefault()
+  // Verify credential
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-        const res = await fetch("/api/login", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({username, password})
-        })
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
 
-        // Failure to log in
-        if (!res.ok) {
-            setError("Failed to login")
-            return
-        }
-
-        // Redirect to homepage
-        router.push("/")
+    // Failure to log in
+    if (!res.ok) {
+      setError("Failed to login");
+      return;
     }
 
     // Page setup
@@ -70,5 +66,7 @@ export default function LoginPage() {
                 </form>
             </div>
         </div>
-    )
+      </form>
+    </div>
+  );
 }

@@ -25,6 +25,12 @@ Run `npm run build` to build the app for production mode. Then, run `npm run sta
 changes will not be automatically reflected in production mode -- you need to stop, rebuild, and restart the app for every change(s).
 In production mode, Next.js will compile everything for every page (`build`) ahead of time, and run TypeScript checks.
 
+### Install Jest
+Run `npm install --save-dev ts-jest @types/jest jest-environment-jsdom` to make sure all required packages are installed.
+
+### Test through Jest
+Run `npx jest searchHistory` to run the unit tests.
+
 
 ## Technology
 
