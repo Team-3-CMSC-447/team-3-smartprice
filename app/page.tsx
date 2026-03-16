@@ -1,15 +1,16 @@
+/*Front page of Smartprice
+  - Navigate to login
+  - Search for an item */
 "use client"
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import Form from "next/form"
 export default function Home() {
-  const router = useRouter();
   return (
     <div>
       <div style={{ backgroundColor: "aquamarine" }}>
         <Link href="/login">
-          <button style={{height: "40px", width: "80px"}}>Sign In</button>
+          <button style={{ height: "40px", width: "80px" }}>Sign In</button>
         </Link>
 
       </div>
