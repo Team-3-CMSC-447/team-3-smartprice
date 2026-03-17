@@ -1,3 +1,10 @@
+import Image from "next/image";
+function sortByPrice(a: any, b: any): number {
+    let aPrice: number = parseFloat(a.price.substring(1));
+    let bPrice: number = parseFloat(b.price.substring(1));
+    return aPrice - bPrice;
+}
+
 export default async function SearchPage({ searchParams, }: {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
@@ -8,16 +15,17 @@ export default async function SearchPage({ searchParams, }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ q: item })
     });
-    if (res) {
-        console.log("API worked")
-    }
-    const data = await res.json();
+
+    const items = await res.json();
 
     return <div>
-        {data.map((item: { position: number, title: string, price: string }) => (
-            <li key={item.position}>
-                <h3>{item.title}</h3>
-            </li>
-        ))}
+        {items.sort((a: Object, b: Object) => sortByPrice(a, b)).
+            map((item: { title: string, price: string, position: number, thumbnail: string }) =>
+                <div key={item.position}>
+                    <div>
+                        <Image src={item.thumbnail} alt={item.title} fill = {true}/>
+                    </div>
+                    Name: {item.title}<br></br>
+                    Price: {item.price}</div>)}
     </div>
 }
