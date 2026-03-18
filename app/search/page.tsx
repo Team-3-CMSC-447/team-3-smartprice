@@ -19,9 +19,10 @@ export default async function SearchPage({ searchParams, }: {
     console.log(items)
     return <div>
         {items.sort((a: Object, b: Object) => sortByPrice(a, b)).
-            map((item: { title: string, price: string, position: number, link: string }) =>
-                <div style={{marginBottom: '1rem'}}>
-                <div key={item.position}>
+            map((item: { title: string, price: string, position: number, thumbnail: string }) =>
+                <div key={item.position} style={{marginBottom: '1rem'}}>
+                <div>
+                    <div><img src= {item.thumbnail} alt= {item.title} /></div>
                     Name: {item.title}<br></br>
                     Price: {item.price}<br></br>
                 </div></div>)
