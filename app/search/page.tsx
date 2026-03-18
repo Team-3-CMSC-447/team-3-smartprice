@@ -1,5 +1,3 @@
-import Image from "next/image";
-import Link from "next/link";
 function sortByPrice(a: any, b: any): number {
     let aPrice: number = parseFloat(a.price.substring(1));
     let bPrice: number = parseFloat(b.price.substring(1));
