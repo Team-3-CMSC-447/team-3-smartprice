@@ -5,6 +5,7 @@ import session from 'express-session';
 import sqlite3 from 'sqlite3';
 import { open } from 'sqlite';
 import authRouter from './routes/auth';
+import googleAuthRouter from './oauth/googleAuth';
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use(
 );
 
 app.use('/api/auth', authRouter);
+app.use('/api/auth', googleAuthRouter);
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
