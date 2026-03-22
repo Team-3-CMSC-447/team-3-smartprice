@@ -37,6 +37,8 @@ export default function LoginPage() {
       return;
     }
 
+    router.push("/");
+}
     // Page setup
     return (
         <div className={styles.main}>
@@ -66,7 +68,5 @@ export default function LoginPage() {
                 </form>
             </div>
         </div>
-      </form>
-    </div>
   );
 }
