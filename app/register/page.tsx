@@ -46,6 +46,8 @@ export default function RegisterPage() {
       return;
     }
 
+    router.push("/login");
+  }
     // Page setup
     return (
         <div className={styles.main}>
@@ -77,14 +79,5 @@ export default function RegisterPage() {
                 </form>
             </div>
         </div>
-        <button
-          type="submit"
-          style={{ width: "300px", padding: "0.5rem 1rem" }}
-        >
-          Sign up
-        </button>
-        {error && <p style={{ color: "red" }}>{error}</p>}
-      </form>
-    </div>
   );
 }
