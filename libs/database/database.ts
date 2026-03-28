@@ -111,6 +111,28 @@ function initDb() {
       -- When this was created
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    -- Product reviews from users
+    CREATE TABLE IF NOT EXISTS reviews (
+
+      -- The identification number of the review
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+      -- The product that is associated with the review
+      product_id INTEGER REFERENCES products(id),
+
+      -- The user that is associated with the review
+      user_id INTEGER REFERENCES users(id),
+
+      -- Ratings in floating-point
+      rating REAL NOT NULL,
+
+      -- The product review text
+      review_text TEXT,
+
+      -- When this review was created
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 }
 
@@ -123,6 +145,7 @@ export function clearDatabaseData() {
   db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM user_search_history`).run();
   db.prepare(`DELETE FROM users`).run();
+  db.prepare(`DELETE FROM reviews`).run()
 }
 
 initDb();
