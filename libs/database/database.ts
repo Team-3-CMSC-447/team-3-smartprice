@@ -112,6 +112,22 @@ function initDb() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
+    -- Cached API results for search queries
+    CREATE TABLE IF NOT EXISTS api_cache (
+
+      -- A unique identifier for a cached result
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+      -- The search query string (normalized)
+      search_query TEXT NOT NULL UNIQUE,
+
+      -- The full API response stored as JSON
+      api_response TEXT NOT NULL,
+
+      -- When this cache entry was created
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
     -- Product reviews from users
     CREATE TABLE IF NOT EXISTS reviews (
 
