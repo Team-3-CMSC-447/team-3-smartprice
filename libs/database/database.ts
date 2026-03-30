@@ -111,6 +111,22 @@ function initDb() {
       -- When this was created
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    -- Cached API results for search queries
+    CREATE TABLE IF NOT EXISTS api_cache (
+
+      -- A unique identifier for a cached result
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+      -- The search query string (normalized)
+      search_query TEXT NOT NULL UNIQUE,
+
+      -- The full API response stored as JSON
+      api_response TEXT NOT NULL,
+
+      -- When this cache entry was created
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 }
 
@@ -118,6 +134,7 @@ function initDb() {
 // For testing use only!
 export function clearDatabaseData() {
   // Delete all entries under each table
+  db.prepare(`DELETE FROM api_cache`).run();
   db.prepare(`DELETE FROM product_prices`).run();
   db.prepare(`DELETE FROM user_cart_items`).run();
   db.prepare(`DELETE FROM products`).run();

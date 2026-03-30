@@ -1,4 +1,5 @@
 import { searchGoogleShopping, getShoppingResults } from "@/libs/serpapi";
+import { getCachedResults, saveCacheResults, isCached } from "@/libs/database/dao/apiCache";
 import { NextResponse } from "next/server";
 
 
@@ -56,13 +57,27 @@ export async function GET(req: Request) {
       options.startIndex = parsed;
     }
 
-    // Get results based on format
+    // Check if results are already cached
     let responseData;
-    if (format === "full") {
-      responseData = await searchGoogleShopping(query, options);
+    const cacheKey = query.toLowerCase().trim();
+    
+    const cachedData = getCachedResults(cacheKey);
+    if (cachedData) {
+      console.log(`[Cache HIT] Query: "${query}"`);
+      responseData = cachedData;
     } else {
-      // Default 'products' format
-      responseData = await getShoppingResults(query, options);
+      console.log(`[Cache MISS] Query: "${query}" - Making API call...`);
+      
+      // Get results based on format from API
+      if (format === "full") {
+        responseData = await searchGoogleShopping(query, options);
+      } else {
+        // Default 'products' format
+        responseData = await getShoppingResults(query, options);
+      }
+      
+      // Save to cache for future requests
+      saveCacheResults(cacheKey, responseData);
     }
 
     return NextResponse.json(responseData, { status: 200 });
@@ -131,13 +146,27 @@ export async function POST(req: Request) {
       options.startIndex = startIndex;
     }
 
-    // Get results based on format
+    // Check if results are already cached
     let responseData;
-    if (format === "full") {
-      responseData = await searchGoogleShopping(query, options);
+    const cacheKey = query.toLowerCase().trim();
+    
+    const cachedData = getCachedResults(cacheKey);
+    if (cachedData) {
+      console.log(`[Cache HIT] Query: "${query}"`);
+      responseData = cachedData;
     } else {
-      // Default 'products' format
-      responseData = await getShoppingResults(query, options);
+      console.log(`[Cache MISS] Query: "${query}" - Making API call...`);
+      
+      // Get results based on format from API
+      if (format === "full") {
+        responseData = await searchGoogleShopping(query, options);
+      } else {
+        // Default 'products' format
+        responseData = await getShoppingResults(query, options);
+      }
+      
+      // Save to cache for future requests
+      saveCacheResults(cacheKey, responseData);
     }
 
     return NextResponse.json(responseData, { status: 200 });
