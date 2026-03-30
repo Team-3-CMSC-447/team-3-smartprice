@@ -46,6 +46,8 @@ export default function RegisterPage() {
       return;
     }
 
+    router.push("/login");
+  }
     // Page setup
     return (
         <div className={styles.main}>
@@ -77,6 +79,5 @@ export default function RegisterPage() {
                 </form>
             </div>
         </div>
-    );
-    }
+  );
 }

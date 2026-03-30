@@ -111,6 +111,44 @@ function initDb() {
       -- When this was created
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    -- Cached API results for search queries
+    CREATE TABLE IF NOT EXISTS api_cache (
+
+      -- A unique identifier for a cached result
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+      -- The search query string (normalized)
+      search_query TEXT NOT NULL UNIQUE,
+
+      -- The full API response stored as JSON
+      api_response TEXT NOT NULL,
+
+      -- When this cache entry was created
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Product reviews from users
+    CREATE TABLE IF NOT EXISTS reviews (
+
+      -- The identification number of the review
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+      -- The product that is associated with the review
+      product_id INTEGER REFERENCES products(id),
+
+      -- The user that is associated with the review
+      user_id INTEGER REFERENCES users(id),
+
+      -- Ratings in floating-point
+      rating REAL NOT NULL,
+
+      -- The product review text
+      review_text TEXT,
+
+      -- When this review was created
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 }
 
@@ -118,11 +156,13 @@ function initDb() {
 // For testing use only!
 export function clearDatabaseData() {
   // Delete all entries under each table
+  //db.prepare(`DELETE FROM api_cache`).run();
   db.prepare(`DELETE FROM product_prices`).run();
   db.prepare(`DELETE FROM user_cart_items`).run();
   db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM user_search_history`).run();
   db.prepare(`DELETE FROM users`).run();
+  db.prepare(`DELETE FROM reviews`).run()
 }
 
 initDb();
