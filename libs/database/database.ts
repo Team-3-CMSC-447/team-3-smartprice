@@ -156,7 +156,7 @@ function initDb() {
 // For testing use only!
 export function clearDatabaseData() {
   // Delete all entries under each table
-  db.prepare(`DELETE FROM api_cache`).run();
+  //db.prepare(`DELETE FROM api_cache`).run();
   db.prepare(`DELETE FROM product_prices`).run();
   db.prepare(`DELETE FROM user_cart_items`).run();
   db.prepare(`DELETE FROM products`).run();

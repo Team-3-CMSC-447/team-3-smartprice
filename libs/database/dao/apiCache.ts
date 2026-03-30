@@ -3,15 +3,11 @@ import { db } from "../database";
 export interface CachedResult {
   id: number;
   search_query: string;
-  api_response: string; // JSON string
+  api_response: string; 
   created_at: string;
 }
 
-/**
- * Get cached API results for a search query
- * @param query The search query to look up in the cache
- * @returns The cached API response as a parsed object, or null if not found
- */
+// Get product data from cache if available
 export function getCachedResults(query: string): any | null {
   const stmt = db.prepare(`SELECT * FROM api_cache WHERE search_query = ?`);
   const result = stmt.get(query);
@@ -61,13 +57,6 @@ export function isCached(query: string): boolean {
   const stmt = db.prepare(`SELECT 1 FROM api_cache WHERE search_query = ? LIMIT 1`);
   const result = stmt.get(query);
   return result !== undefined;
-}
-
-/**
- * Clear all cache entries
- */
-export function clearCache(): void {
-  db.prepare(`DELETE FROM api_cache`).run();
 }
 
 /**
