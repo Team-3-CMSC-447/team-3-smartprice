@@ -7,12 +7,13 @@ List of functions:
 
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import styles from "./page.module.css";
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [error, setError] = useState("");
+export default function RegisterPage() {
+    const router = useRouter()
+    const [error, setError] = useState('')
 
   // Collect user input
   const [firstname, setFirstname] = useState("");
@@ -45,77 +46,38 @@ export default function LoginPage() {
       return;
     }
 
-    // Redirect to login page
     router.push("/login");
-  };
-
-  // Page setup
-  return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "horizontal",
-        alignItems: "center",
-        height: "100vh",
-        maxWidth: "350px",
-        padding: "1rem",
-        margin: "0 auto",
-      }}
-    >
-      <form onSubmit={handleRegister}>
-        <div style={{ marginBottom: "1rem" }}>
-          <input
-            type="text"
-            placeholder="First name"
-            value={firstname}
-            onChange={(e) => setFirstname(e.target.value)}
-            style={{ width: "100%", padding: "0.5rem" }}
-          />
+  }
+    // Page setup
+    return (
+        <div className={styles.main}>
+            <div className={styles.box}>
+                <form onSubmit={handleRegister}>
+                    <div className={styles.spacing}>
+                        <input type="text" placeholder="First name" value={firstname} onChange={(e) => setFirstname(e.target.value)} className={styles.input}/>
+                    </div>
+                    <div className={styles.spacing}>
+                        <input type="text" placeholder="Last name" value={lastname} onChange={(e) => setLastname(e.target.value)} className={styles.input}/>
+                    </div>
+                    <div className={styles.spacing}>
+                        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={styles.input}/>
+                    </div>
+                    <div className={styles.spacing}>
+                        <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} className={styles.input}/>
+                    </div>
+                    <div className={styles.spacing}>
+                        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className={styles.input}/>
+                    </div>
+                    <button type="submit" className={styles.submit}>
+                        Sign up
+                    </button>
+                    {error && (
+                        <p className={styles.error}>
+                            {error}
+                        </p>
+                    )}
+                </form>
+            </div>
         </div>
-        <div style={{ marginBottom: "1rem" }}>
-          <input
-            type="text"
-            placeholder="Last name"
-            value={lastname}
-            onChange={(e) => setLastname(e.target.value)}
-            style={{ width: "100%", padding: "0.5rem" }}
-          />
-        </div>
-        <div style={{ marginBottom: "1rem" }}>
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={{ width: "100%", padding: "0.5rem" }}
-          />
-        </div>
-        <div style={{ marginBottom: "1rem" }}>
-          <input
-            type="text"
-            placeholder="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            style={{ width: "100%", padding: "0.5rem" }}
-          />
-        </div>
-        <div style={{ marginBottom: "1rem" }}>
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={{ width: "100%", padding: "0.5rem" }}
-          />
-        </div>
-        <button
-          type="submit"
-          style={{ width: "300px", padding: "0.5rem 1rem" }}
-        >
-          Sign up
-        </button>
-        {error && <p style={{ color: "red" }}>{error}</p>}
-      </form>
-    </div>
   );
 }

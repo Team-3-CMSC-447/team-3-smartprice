@@ -112,19 +112,25 @@ function initDb() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
-    -- Cached API results for search queries
-    CREATE TABLE IF NOT EXISTS api_cache (
+    -- Product reviews from users
+    CREATE TABLE IF NOT EXISTS reviews (
 
-      -- A unique identifier for a cached result
+      -- The identification number of the review
       id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-      -- The search query string (normalized)
-      search_query TEXT NOT NULL UNIQUE,
+      -- The product that is associated with the review
+      product_id INTEGER REFERENCES products(id),
 
-      -- The full API response stored as JSON
-      api_response TEXT NOT NULL,
+      -- The user that is associated with the review
+      user_id INTEGER REFERENCES users(id),
 
-      -- When this cache entry was created
+      -- Ratings in floating-point
+      rating REAL NOT NULL,
+
+      -- The product review text
+      review_text TEXT,
+
+      -- When this review was created
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
@@ -140,6 +146,7 @@ export function clearDatabaseData() {
   db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM user_search_history`).run();
   db.prepare(`DELETE FROM users`).run();
+  db.prepare(`DELETE FROM reviews`).run()
 }
 
 initDb();
