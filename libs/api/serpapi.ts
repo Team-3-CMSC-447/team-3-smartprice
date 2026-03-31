@@ -2,7 +2,7 @@
  * SerpAPI utility functions for searching Google Shopping
  */
 
-import { Product } from "../database/dao/products";
+import { addPriceHistoryEntryForProduct, createProduct, getProductById, getProductByProductCode, Product } from "../database/dao/products";
 
 interface SerpAPIParams {
   q: string;
@@ -36,15 +36,15 @@ interface ShoppingResult {
   position: number;
   title: string;
   price: string;
-  extracted_price ?: number;
-  rating ?: number;
-  reviews ?: number;
+  extracted_price: number;
+  rating: number;
+  reviews: number;
   seller ?: string;
-  product_id ?: string;
+  product_id: string;
   serpapi_product_id ?: string;
-  link ?: string;
+  product_link: string;
   source ?: string;
-  thumbnail ?: string;
+  thumbnail: string;
 }
 
 /**
@@ -122,6 +122,7 @@ async function searchGoogleShopping(
 /**
  * 1. Wrangles API response data into our own internal products format
  * 2. Updates everything else tied to product data, like price history, reviews, etc.
+ * @returns A list of product IDs, unsorted.
  */
 export async function getShoppingResults(
   query: string,
@@ -129,12 +130,39 @@ export async function getShoppingResults(
     numResults?: number;
     startIndex?: number;
   }
-): Promise<Product[]> {
+): Promise<number[]> {
   const response = await searchGoogleShopping(query, options);
   const apiProducts = response.shopping_results || [];
+  const productIds: number[] = [];
 
+  apiProducts.forEach((apiProduct: ShoppingResult) => {
+    // check if the product already exists in our DB
+    let dbProduct = getProductByProductCode(String(apiProduct.product_id), "serpapi");
+    let dbProductId;
 
-  // TODO: Process shopping results into product metadata and add them into the DB.
+    // If it doesnt exist, create one for it
+    if(!dbProduct) {
+      dbProductId = createProduct(
+        apiProduct.title, 
+        apiProduct.source || "Unknown", 
+        apiProduct.product_id,
+        "serpapi", 
+        apiProduct.rating, 
+        apiProduct.reviews, 
+        apiProduct.product_link, 
+        apiProduct.thumbnail
+      );
+      if(!dbProductId) return;
+    }
+    else {
+      dbProductId = dbProduct.id;
+    }
+    
+    // Add a new point in product price history
+    addPriceHistoryEntryForProduct(dbProductId, apiProduct.extracted_price);
+    // add this product onto the result set
+    productIds.push(dbProductId);
+  });
 
-  return [];
+  return productIds;
 }
