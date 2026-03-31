@@ -2,6 +2,8 @@
  * SerpAPI utility functions for searching Google Shopping
  */
 
+import { Product } from "../database/dao/products";
+
 interface SerpAPIParams {
   q: string;
   engine?: string;
@@ -129,4 +131,15 @@ export async function getShoppingResults(
 ) {
   const response = await searchGoogleShopping(query, options);
   return response.shopping_results || [];
+}
+
+/**
+ * 1. Wrangles API response data into our own internal products format
+ * 2. Updates everything else tied to product data, like price history, reviews, etc.
+ */
+export function processResults(results: SerpAPIResponse["shopping_results"]): Product[] {
+
+  // TODO: Process shopping results into product metadata and add them into the DB.
+
+  return [];
 }
