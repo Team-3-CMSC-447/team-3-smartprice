@@ -18,20 +18,7 @@ interface SerpAPIResponse {
     q: string;
     type: string;
   };
-  shopping_results?: Array<{
-    position: number;
-    title: string;
-    price: string;
-    extracted_price?: number;
-    rating?: number;
-    reviews?: number;
-    seller?: string;
-    product_id?: string;
-    serpapi_product_id?: string;
-    link?: string;
-    source?: string;
-    thumbnail?: string;
-  }>;
+  shopping_results?: Array<ShoppingResult>;
   inline_products?: Array<any>;
   knowledge_graph?: Record<string, any>;
   error?: string;
@@ -44,13 +31,29 @@ interface SerpAPIResponse {
   };
 }
 
-/*
+// a single result. Can be mapped onto a 'Product'
+interface ShoppingResult {
+  position: number;
+  title: string;
+  price: string;
+  extracted_price ?: number;
+  rating ?: number;
+  reviews ?: number;
+  seller ?: string;
+  product_id ?: string;
+  serpapi_product_id ?: string;
+  link ?: string;
+  source ?: string;
+  thumbnail ?: string;
+}
+
+/**
  * Call SerpAPI Google Shopping search to get product information
  * @param query - The product search query
  * @param options - Optional parameters (num results, start index, etc)
  * @returns The full SerpAPI response with shopping results
  */
-export async function searchGoogleShopping(
+async function searchGoogleShopping(
   query: string,
   options?: {
     numResults?: number;
@@ -117,10 +120,8 @@ export async function searchGoogleShopping(
 }
 
 /**
- * Extract just the shopping results from full SerpAPI response
- * @param query - The product search query
- * @param options - Optional parameters
- * @returns Array of shopping results with product details
+ * 1. Wrangles API response data into our own internal products format
+ * 2. Updates everything else tied to product data, like price history, reviews, etc.
  */
 export async function getShoppingResults(
   query: string,
@@ -128,16 +129,10 @@ export async function getShoppingResults(
     numResults?: number;
     startIndex?: number;
   }
-) {
+): Promise<Product[]> {
   const response = await searchGoogleShopping(query, options);
-  return response.shopping_results || [];
-}
+  const apiProducts = response.shopping_results || [];
 
-/**
- * 1. Wrangles API response data into our own internal products format
- * 2. Updates everything else tied to product data, like price history, reviews, etc.
- */
-export function processResults(results: SerpAPIResponse["shopping_results"]): Product[] {
 
   // TODO: Process shopping results into product metadata and add them into the DB.
 

@@ -3,7 +3,7 @@
  */
 
 import { getCachedQueryIdIfAny, getCachedSearchResults, isCacheStale } from "../database/dao/apiCache";
-import { getShoppingResults, processResults } from "./serpapi";
+import { getShoppingResults } from "./serpapi";
 
 export const MAX_CACHE_LIFESPAN = 604800; // in seconds
 
@@ -29,10 +29,8 @@ export async function searchUnfiltered(query: string): Promise<number[]> {
   }
 
   // Perform an API request using the normalized query
-  const results = await getShoppingResults(normalizedQuery);
-
   // Process the response and store data as products in our DB.
-  const products = processResults(results);
+  const products = await getShoppingResults(normalizedQuery);
 
   // TODO: Implement
 
