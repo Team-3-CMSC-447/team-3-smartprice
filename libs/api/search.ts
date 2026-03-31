@@ -2,7 +2,7 @@
  * This orchestrator will handle searching and caching products and queries.
  */
 
-import { getCachedQueryIdIfAny, getCachedSearchResults, isCacheStale } from "../database/dao/apiCache";
+import { createOrUpdateSearchQuery, deleteCachedSearchResults, getCachedQueryIdIfAny, getCachedSearchResults, insertCachedSearchResults, isCacheStale } from "../database/dao/apiCache";
 import { getShoppingResults } from "./serpapi";
 
 export const MAX_CACHE_LIFESPAN = 604800; // in seconds
@@ -22,7 +22,7 @@ export async function searchUnfiltered(query: string): Promise<number[]> {
   const normalizedQuery = query.toLowerCase().trim();
 
   // If already cached and not stale, cache hit
-  const queryId = getCachedQueryIdIfAny(normalizedQuery);
+  let queryId = getCachedQueryIdIfAny(normalizedQuery);
   if (queryId && isCacheStale(queryId, MAX_CACHE_LIFESPAN)) {
     // Return cached data
     return getCachedSearchResults(queryId);
@@ -30,9 +30,20 @@ export async function searchUnfiltered(query: string): Promise<number[]> {
 
   // Perform an API request using the normalized query
   // Process the response and store data as products in our DB.
-  const products = await getShoppingResults(normalizedQuery);
+  const productIds = await getShoppingResults(normalizedQuery);
 
-  // TODO: Implement
+  // Create a cache for this search query, if needed
+  queryId = createOrUpdateSearchQuery(normalizedQuery);
 
-  return [];
+  // Before adding any new search results to cache, delete existing relationships
+  if (!deleteCachedSearchResults(queryId)) {
+    throw new Error("Failed to invalidate old cached search results!");
+  }
+
+  // Add new search results to the cache
+  if (!insertCachedSearchResults(queryId, productIds)) {
+    throw new Error("Failed to cache search results!");
+  }
+
+  return productIds;
 }
