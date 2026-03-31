@@ -1,18 +1,31 @@
 import { db } from "../database";
 
 /**
- * Essentially checks if the cache exists and is useful (hit), or must be created/updated (miss).
+ * Checks if the query has been cached before. Doesn't care about staleness
  * 
  * @param query The already normalized query.
+ * 
+ * @returns The query ID if exists, null otherwise.
+ */
+export function getCachedQueryIdIfAny(query: string): number | null {
+  const stmt = db.prepare(`SELECT id FROM search_queries WHERE query = ?`);
+  const result = stmt.get(query) as any;
+  // not cached
+  if (!result) return null;
+  return result.id;
+}
+
+/**
+ * Essentially checks if the cache exists and is useful (hit), or must be created/updated (miss).
  * 
  * @param maxLifespan The maximum acceptable lifespan of cached data before it's considered stale. In seconds.
  * 
  * @returns True if the query has been cached AND is not stale. If false, the cache must be updated.
  */
-export function isCachedAndNotStale(query: string, maxLifespan: number): boolean {
+export function isCacheStale(queryId: number, maxLifespan: number): boolean {
   // Compare the age of the cached entry, if any, against current time
-  const stmt = db.prepare(`SELECT (julianday('now') - julianday(created_at)) * 86400 as age_seconds FROM search_queries WHERE query = ?`);
-  const result = stmt.get(query) as any;
+  const stmt = db.prepare(`SELECT (julianday('now') - julianday(created_at)) * 86400 as age_seconds FROM search_queries WHERE id = ?`);
+  const result = stmt.get(queryId) as any;
   // not cached
   if (!result) return false;
   const ageInSeconds = Math.floor(result.age_seconds);
@@ -32,6 +45,10 @@ export function isCachedAndNotStale(query: string, maxLifespan: number): boolean
 export function createOrUpdateSearchQuery(query: string): number {
   // TODO: Implement
   return -1;
+}
+
+export function getCachedSearchResults(queryId: number) {
+  
 }
 
 /**
