@@ -1,6 +1,5 @@
 import { filterByPriceHighToLow, filterByPriceLowToHigh, filterByRatingsBest, filterByRatingsHighToLow } from "@/libs/api/filter";
-import { searchUnfiltered } from "@/libs/api/search";
-import { Product } from "@/libs/database/dao/products";
+import { ProductAndLatestPrice, searchUnfiltered } from "@/libs/api/search";
 import { NextResponse } from "next/server";
 
 
@@ -13,7 +12,7 @@ import { NextResponse } from "next/server";
  *   - format: Response format - 'full' for all data or 'products' for just results (optional, default: 'products')
  *   - filter: Required. How to filter results, can be: "price-low-to-high", "price-high-to-low", "ratings-high-to-low", "ratings-best"
  * 
- * Returns a sorted list of product data.
+ * Returns a sorted list of product data, and the latest price values of each.
  * 
  * Example requests:
  *   GET /api/search?q=laptop&num=5
@@ -79,7 +78,7 @@ export async function GET(req: Request) {
 
     // Search the cache, or make a new call if needed
     const productIds = await searchUnfiltered(query);
-    let sortedProducts: Product[];
+    let sortedProducts: ProductAndLatestPrice[];
 
     // Delegate filtering to the corresponding `filter` service method
     switch(filter) {
@@ -102,7 +101,7 @@ export async function GET(req: Request) {
         );
     }
 
-    // Return the list of sorted products.
+    // Return the list of sorted products and their latest prices.
     return NextResponse.json(sortedProducts, { status: 200 });
 
   } catch (error) {

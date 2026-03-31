@@ -3,6 +3,7 @@
  */
 
 import { addPriceHistoryEntryForProduct, createProduct, getProductById, getProductByProductCode, Product } from "../database/dao/products";
+import { ProductAndLatestPrice } from "./search";
 
 interface SerpAPIParams {
   q: string;
@@ -122,7 +123,8 @@ async function searchGoogleShopping(
 /**
  * 1. Wrangles API response data into our own internal products format
  * 2. Updates everything else tied to product data, like price history, reviews, etc.
- * @returns A list of product IDs, unsorted.
+ * 
+ * @returns A list of products with latest prices, unsorted.
  */
 export async function getShoppingResults(
   query: string,
@@ -130,19 +132,19 @@ export async function getShoppingResults(
     numResults?: number;
     startIndex?: number;
   }
-): Promise<number[]> {
+): Promise<ProductAndLatestPrice[]> {
   const response = await searchGoogleShopping(query, options);
   const apiProducts = response.shopping_results || [];
-  const productIds: number[] = [];
+  const products: ProductAndLatestPrice[] = [];
 
   apiProducts.forEach((apiProduct: ShoppingResult) => {
+    let productAndPrice: ProductAndLatestPrice;
     // check if the product already exists in our DB
     let dbProduct = getProductByProductCode(String(apiProduct.product_id), "serpapi");
-    let dbProductId;
 
     // If it doesnt exist, create one for it
     if(!dbProduct) {
-      dbProductId = createProduct(
+      let dbProductId = createProduct(
         apiProduct.title, 
         apiProduct.source || "Unknown", 
         apiProduct.product_id,
@@ -153,16 +155,19 @@ export async function getShoppingResults(
         apiProduct.thumbnail
       );
       if(!dbProductId) return;
-    }
-    else {
-      dbProductId = dbProduct.id;
+      dbProduct = getProductById(dbProductId);
+      if(!dbProduct) return;
     }
     
     // Add a new point in product price history
-    addPriceHistoryEntryForProduct(dbProductId, apiProduct.extracted_price);
+    addPriceHistoryEntryForProduct(dbProduct.id, apiProduct.extracted_price);
+
+    // Build a product with latest price object using current price value
+    productAndPrice = { ...dbProduct, latest_price: apiProduct.extracted_price }
+
     // add this product onto the result set
-    productIds.push(dbProductId);
+    products.push(productAndPrice);
   });
 
-  return productIds;
+  return products;
 }

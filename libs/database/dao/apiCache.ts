@@ -1,3 +1,4 @@
+import { ProductAndLatestPrice } from "@/libs/api/search";
 import { db } from "../database";
 
 /**
@@ -48,9 +49,11 @@ export function createOrUpdateSearchQuery(query: string): number {
 }
 
 /**
+ * Gets all the cached products associated with a search query, and their latest prices.
+ * 
  * @returns A list of product IDs associated with this query, in no particular order.
  */
-export function getCachedSearchResults(queryId: number): number[] {
+export function getCachedSearchResults(queryId: number): ProductAndLatestPrice[] {
   // TODO: Implement
   return [];
 }

@@ -3,9 +3,15 @@
  */
 
 import { createOrUpdateSearchQuery, deleteCachedSearchResults, getCachedQueryIdIfAny, getCachedSearchResults, insertCachedSearchResults, isCacheStale } from "../database/dao/apiCache";
+import { Product } from "../database/dao/products";
 import { getShoppingResults } from "./serpapi";
 
 export const MAX_CACHE_LIFESPAN = 604800; // in seconds
+
+// A type for the product metadata and just the latest price point. For use in rendering and filtering
+export interface ProductAndLatestPrice extends Product {
+  latest_price: number;
+}
 
 /**
  * Performs a search without any filtering.
@@ -15,9 +21,9 @@ export const MAX_CACHE_LIFESPAN = 604800; // in seconds
  * 
  * @param query The raw search query (not normalized)
  * 
- * @returns A list of product IDs, not guaranteed to be in any order. For use in the `filter` service.
+ * @returns A list of products, not guaranteed to be in any order. For use in the `filter` service.
  */
-export async function searchUnfiltered(query: string): Promise<number[]> {
+export async function searchUnfiltered(query: string): Promise<ProductAndLatestPrice[]> {
   // Normalize the query
   const normalizedQuery = query.toLowerCase().trim();
 
@@ -33,7 +39,8 @@ export async function searchUnfiltered(query: string): Promise<number[]> {
 
   // Perform an API request using the normalized query
   // Process the response and store data as products in our DB.
-  const productIds = await getShoppingResults(normalizedQuery);
+  const products = await getShoppingResults(normalizedQuery);
+  const productIds: number[] = products.map((product: ProductAndLatestPrice) => (product.id));
 
   // Create a cache for this search query, if needed
   queryId = createOrUpdateSearchQuery(normalizedQuery);
@@ -48,5 +55,5 @@ export async function searchUnfiltered(query: string): Promise<number[]> {
     throw new Error("Failed to cache search results!");
   }
 
-  return productIds;
+  return products;
 }
