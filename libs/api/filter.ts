@@ -1,4 +1,3 @@
-import { Product } from "../database/dao/products";
 import { ProductAndLatestPrice } from "./search";
 
 /**
@@ -9,8 +8,7 @@ import { ProductAndLatestPrice } from "./search";
  * @returns A list of products, sorted by price from low to high.
  */
 export function filterByPriceLowToHigh(products: ProductAndLatestPrice[]): ProductAndLatestPrice[] {
-  // TODO: Implement
-  return [];
+  return products.sort((a, b) => a.latest_price - b.latest_price);
 }
 
 /**
@@ -21,8 +19,7 @@ export function filterByPriceLowToHigh(products: ProductAndLatestPrice[]): Produ
  * @returns A list of products, sorted by price from high to low.
  */
 export function filterByPriceHighToLow(products: ProductAndLatestPrice[]): ProductAndLatestPrice[] {
-  // TODO: Implement
-  return [];
+  return products.sort((a, b) => b.latest_price - a.latest_price);
 }
 
 /**
@@ -33,8 +30,7 @@ export function filterByPriceHighToLow(products: ProductAndLatestPrice[]): Produ
  * @returns A list of products, sorted by ratings from high to low.
  */
 export function filterByRatingsHighToLow(products: ProductAndLatestPrice[]): ProductAndLatestPrice[] {
-  // TODO: Implement
-  return [];
+  return products.sort((a, b) => b.review_score - a.review_score);
 }
 
 /**
@@ -45,6 +41,12 @@ export function filterByRatingsHighToLow(products: ProductAndLatestPrice[]): Pro
  * @returns A list of products, sorted by ratings using some algorithm factoring in number of ratings and overall score.
  */
 export function filterByRatingsBest(products: ProductAndLatestPrice[]): ProductAndLatestPrice[] {
-  // TODO: Implement
-  return [];
+  return products.sort((a, b) => {
+    // Example formula: score = rating * log(reviews + 1)
+    // This gives higher weight to reviews for popularity
+    const scoreA = a.review_score * Math.log10(a.reviews + 1);
+    const scoreB = b.review_score * Math.log10(b.reviews + 1);
+
+    return scoreB - scoreA; // Highest score first
+  });
 }
