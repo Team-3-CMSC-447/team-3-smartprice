@@ -24,9 +24,12 @@ export async function searchUnfiltered(query: string): Promise<number[]> {
   // If already cached and not stale, cache hit
   let queryId = getCachedQueryIdIfAny(normalizedQuery);
   if (queryId && isCacheStale(queryId, MAX_CACHE_LIFESPAN)) {
+    console.log(`[Cache HIT] Query: "${normalizedQuery}"`);
     // Return cached data
     return getCachedSearchResults(queryId);
   }
+
+  console.log(`[Cache MISS] Query: "${normalizedQuery}" - Making API call...`);
 
   // Perform an API request using the normalized query
   // Process the response and store data as products in our DB.
