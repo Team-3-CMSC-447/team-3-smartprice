@@ -1,4 +1,6 @@
-import { searchGoogleShopping, getShoppingResults } from "@/libs/api/serpapi";
+import { filterByPriceHighToLow, filterByPriceLowToHigh, filterByRatingsBest, filterByRatingsHighToLow } from "@/libs/api/filter";
+import { searchUnfiltered } from "@/libs/api/search";
+import { Product } from "@/libs/database/dao/products";
 import { NextResponse } from "next/server";
 
 
@@ -9,6 +11,9 @@ import { NextResponse } from "next/server";
  *   - num: Number of results to return (optional, default: 10)
  *   - start: Starting index for pagination (optional, default: 0)
  *   - format: Response format - 'full' for all data or 'products' for just results (optional, default: 'products')
+ *   - filter: Required. How to filter results, can be: "price-low-to-high", "price-high-to-low", "ratings-high-to-low", "ratings-best"
+ * 
+ * Returns a sorted list of product data.
  * 
  * Example requests:
  *   GET /api/search?q=laptop&num=5
@@ -23,6 +28,7 @@ export async function GET(req: Request) {
     const numResults = searchParams.get("num");
     const startIndex = searchParams.get("start");
     const format = searchParams.get("format") || "products";
+    const filter = searchParams.get("filter");
 
     // Validate query
     if (!query || query.trim().length === 0) {
@@ -56,31 +62,48 @@ export async function GET(req: Request) {
       options.startIndex = parsed;
     }
 
-    // TODO: Replace with calls to `search` and `filter` services
-    
-    // Check if results are already cached
-    // let responseData;
-    // const cacheKey = query.toLowerCase().trim();
-    
-    // const cachedData = getCachedResults(cacheKey);
-    // if (cachedData) {
-    //   console.log(`[Cache HIT] Query: "${query}"`);
-    //   responseData = cachedData;
-    // } else {
-    //   console.log(`[Cache MISS] Query: "${query}" - Making API call...`);
-      
-    //   // Get results based on format from API
-    //   if (format === "full") {
-    //     responseData = await searchGoogleShopping(query, options);
-    //   } else {
-    //     // Default 'products' format
-    //     responseData = await getShoppingResults(query, options);
-    //   }
-      
-    //   // Save to cache for future requests
-    //   saveCacheResults(cacheKey, responseData);
-    // }
-    // return NextResponse.json(responseData, { status: 200 });
+    // Validate filter parameter, which must be one that we support internally
+    if(!filter){
+      return NextResponse.json(
+        { error: "A filter parameter must be provided." },
+        { status: 400 }
+      );
+    }
+    const filterOpts = ["price-low-to-high", "price-high-to-low", "ratings-high-to-low", "ratings-best"];
+    if (!filterOpts.includes(filter)) {
+      return NextResponse.json(
+        { error: "Invalid filter type. Valid options are: " + filterOpts.join(", ") },
+        { status: 400 }
+      );
+    }
+
+    // Search the cache, or make a new call if needed
+    const productIds = await searchUnfiltered(query);
+    let sortedProducts: Product[];
+
+    // Delegate filtering to the corresponding `filter` service method
+    switch(filter) {
+      case "price-low-to-high":
+        sortedProducts = filterByPriceLowToHigh(productIds);
+        break;
+      case "price-high-to-low":
+        sortedProducts = filterByPriceHighToLow(productIds);
+        break;
+      case "ratings-high-to-low":
+        sortedProducts = filterByRatingsHighToLow(productIds);
+        break;
+      case "ratings-best":
+        sortedProducts = filterByRatingsBest(productIds);
+        break;
+      default:
+        return NextResponse.json(
+          { error: "Invalid filter type. Valid options are: " + filterOpts.join(", ") },
+          { status: 400 }
+        );
+    }
+
+    // Return the list of sorted products.
+    return NextResponse.json(sortedProducts, { status: 200 });
 
   } catch (error) {
     const errorMessage =
