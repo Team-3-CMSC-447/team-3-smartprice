@@ -61,6 +61,18 @@ function initDb() {
       -- The type of product code (GTIN, SKU, whatever)
       product_code_type TEXT NOT NULL,
 
+      -- The overall review score
+      review_score DOUBLE NOT NULL,
+
+      -- The number of reviews
+      reviews INTEGER NOT NULL,
+
+      -- The product link, from original retailer
+      product_link TEXT NOT NULL,
+
+      -- The thumbnail url, from api
+      thumbnail_url TEXT NOT NULL,
+
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 

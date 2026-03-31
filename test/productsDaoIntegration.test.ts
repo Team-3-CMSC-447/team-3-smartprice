@@ -16,7 +16,7 @@ describe("Products DAO Tests", () => {
   // Test 1: Creates a new product, fetches it and compares values
   test("create a product, then get and compare it.", () => {
     // create the product
-    const productId = createProduct(name, retailer, productCode, productCodeType);
+    const productId = createProduct(name, retailer, productCode, productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId).not.toBeNull();
 
     // fetch the product by ID
@@ -40,7 +40,7 @@ describe("Products DAO Tests", () => {
   // Test 2: Creates a product, then deletes it and ensures it cant be retrieved
   test("create a product, deletes it, then ensures it doesnt exist", () => {
     // create the product
-    const productId = createProduct(name, retailer, productCode, productCodeType);
+    const productId = createProduct(name, retailer, productCode, productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId).not.toBeNull();
 
     // fetch the product - should work
@@ -58,7 +58,7 @@ describe("Products DAO Tests", () => {
   // Test 3: Creates a product, adds a few price history points, then ensures they're returned
   test("create a product, adds price history points, fetches price history and compares", () => {
     // create the product
-    const productId = createProduct(name, retailer, productCode, productCodeType);
+    const productId = createProduct(name, retailer, productCode, productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId).not.toBeNull();
 
     // Add a bunch of price points, assume the array is oldest -> newest
@@ -81,7 +81,7 @@ describe("Products DAO Tests", () => {
   // Test 4: Creates a product, adds a price history points, deletes it, ensures its gone
   test("create a product, adds price, deletes price, ensures its removed", () => {
     // create the product
-    const productId = createProduct(name, retailer, productCode, productCodeType);
+    const productId = createProduct(name, retailer, productCode, productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId).not.toBeNull();
 
     // Add a price point
