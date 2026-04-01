@@ -1,3 +1,4 @@
+// Represents a single product returned from the API
 interface Item {
     position: number
     title: string
@@ -12,6 +13,8 @@ interface Item {
     source: string
     thumbnail: string
 }
+
+// Displays all search results based on price in descending order
 function sortByPriceDescending(a: Item, b: Item): number {
     if(a.extracted_price != undefined && b.extracted_price != undefined){
         return a.extracted_price - b.extracted_price;
@@ -21,6 +24,16 @@ function sortByPriceDescending(a: Item, b: Item): number {
     return aPrice - bPrice;
 }
 
+// TODO: Stubbed code for sorting prices in ascending order
+function sortByPriceAscending(a: Item, b: Item): number {return 0;}
+
+// TODO: Stubbed code for sorting reviews in descending order
+function sortByReviewsDescending(a: Item, b: Item): number {return 0;}
+
+// TODO: Stubbed code for sorting reviews in ascending order
+function sortByReviewsAscending(a: Item, b: Item): number {return 0;}
+
+// Basically renders the product on screen
 function Product(product: Item) {
     return (
         <div>
@@ -36,24 +49,56 @@ function Product(product: Item) {
     )
 }
 
-export default async function SearchPage({ searchParams, }: {
-    searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}) {
+// Handles the actual search query
+export default async function SearchPage({ searchParams, }: {searchParams: Promise<{ [key: string]: string | string[] | undefined }>}) {
     const itemSearched = (await searchParams).query
+
+    // Determines which sorting algorithm to use from the url, defaulted to sortByPriceDescending()
+    const params = await searchParams
+    const sortBy = (params.sortBy as string | undefined) || "price-desc"
+
+    // API call
     const res = await fetch(`http://localhost:3000/api/search`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ q: itemSearched })
     });
 
+    // Stores API query results
     const items : Array<Item> = await res.json();
+
+    // Print search results as JSON
     console.log(items)
-    return <div>
-        {items.sort((a: Item, b: Item) => sortByPriceDescending(a, b)).
-            map((item: Item) =>
-                <div key={item.position} style={{ marginBottom: '1rem' }}>
-                    <Product {...item}></Product>
-                </div>)
-        }
-    </div>
+
+    // Find out which sorting option the user picked
+    let sortedItems: Array<Item> = [...items];
+    if (sortBy === "price-desc") sortedItems.sort(sortByPriceDescending);
+    if (sortBy === "price-asc") sortedItems.sort(sortByPriceAscending);
+    if (sortBy === "rating-desc") sortedItems.sort(sortByReviewsDescending);
+    if (sortBy === "rating-asc") sortedItems.sort(sortByReviewsAscending);
+    
+    // HTML
+    return (
+        <div>
+            <form method="get">
+                <input type="hidden" name="query" value={itemSearched}/>
+                <label>
+                    Sort By:{" "}
+                    <select name="sortBy" defaultValue={sortBy}>
+                        <option value="price-desc">Price - Low to High</option>
+                        <option value="price-asc">Price - High to Low</option>
+                        <option value="rating-desc">Rating - Low to High</option>
+                        <option value="rating-asc">Rating - High to Low</option>
+                    </select>
+                </label>
+                <button type="submit">Apply</button>
+            </form>
+            {sortedItems.map((item: Item) => (
+                <div key={item.position} style={{ marginBottom: "1rem" }}>
+                    <Product {...item} />
+                </div>
+            ))}
+
+        </div>
+    )
 }
