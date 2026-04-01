@@ -61,6 +61,18 @@ function initDb() {
       -- The type of product code (GTIN, SKU, whatever)
       product_code_type TEXT NOT NULL,
 
+      -- The overall review score
+      review_score DOUBLE NOT NULL,
+
+      -- The number of reviews
+      reviews INTEGER NOT NULL,
+
+      -- The product link, from original retailer
+      product_link TEXT NOT NULL,
+
+      -- The thumbnail url, from api
+      thumbnail_url TEXT NOT NULL,
+
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -112,20 +124,27 @@ function initDb() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
-    -- Cached API results for search queries
-    CREATE TABLE IF NOT EXISTS api_cache (
+    -- Cached search query phrases
+    CREATE TABLE IF NOT EXISTS search_queries (
 
-      -- A unique identifier for a cached result
+      -- The unique identifier for this search query
       id INTEGER PRIMARY KEY AUTOINCREMENT,
 
       -- The search query string (normalized)
-      search_query TEXT NOT NULL UNIQUE,
-
-      -- The full API response stored as JSON
-      api_response TEXT NOT NULL,
+      query TEXT NOT NULL UNIQUE,
 
       -- When this cache entry was created
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Relates query phrases to their result products, not in any particular order.
+    CREATE TABLE IF NOT EXISTS query_search_results (
+
+      -- The search query
+      query_id INTEGER REFERENCES cached_search_queries,
+
+      -- The ID of the product returned in this search
+      product_id INTEGER REFERENCES products
     );
 
     -- Product reviews from users
@@ -156,7 +175,8 @@ function initDb() {
 // For testing use only!
 export function clearDatabaseData() {
   // Delete all entries under each table
-  //db.prepare(`DELETE FROM api_cache`).run();
+  db.prepare(`DELETE FROM query_search_results`).run();
+  db.prepare(`DELETE FROM search_queries`).run();
   db.prepare(`DELETE FROM product_prices`).run();
   db.prepare(`DELETE FROM user_cart_items`).run();
   db.prepare(`DELETE FROM products`).run();
