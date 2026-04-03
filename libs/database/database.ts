@@ -202,7 +202,6 @@ export function clearDatabaseData() {
   db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM search_queries`).run();
   db.prepare(`DELETE FROM users`).run();
-  db.prepare('DELETE FROM user_product_views').run();
 }
 
 initDb();
