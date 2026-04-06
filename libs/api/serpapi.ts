@@ -149,8 +149,8 @@ export async function getShoppingResults(
         apiProduct.source || "Unknown", 
         apiProduct.product_id,
         "serpapi", 
-        apiProduct.rating, 
-        apiProduct.reviews, 
+        apiProduct.rating ?? 0,  // Defaults to 0
+        apiProduct.reviews ?? 0, // Defaults to 0
         apiProduct.product_link, 
         apiProduct.thumbnail
       );
