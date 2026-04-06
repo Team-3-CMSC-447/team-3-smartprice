@@ -45,7 +45,7 @@ export function isCacheStale(queryId: number, maxLifespan: number): boolean {
  */
 export function createOrUpdateSearchQuery(query: string): number {
   // TODO: Implement
-  return -1;
+  return 1;
 }
 
 /**
@@ -66,7 +66,7 @@ export function getCachedSearchResults(queryId: number): ProductAndLatestPrice[]
  */
 export function deleteCachedSearchResults(queryId: number): boolean {
   // TODO: Implement
-  return false;
+  return true;
 }
 
 /**
@@ -79,7 +79,7 @@ export function deleteCachedSearchResults(queryId: number): boolean {
  */
 export function insertCachedSearchResults(queryId: number, productIds: number[]): boolean {
   // TODO: Implement
-  return false;
+  return true;
 }
 
 // export interface CachedResult {

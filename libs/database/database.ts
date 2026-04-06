@@ -141,10 +141,10 @@ function initDb() {
     CREATE TABLE IF NOT EXISTS query_search_results (
 
       -- The search query
-      query_id INTEGER REFERENCES cached_search_queries,
+      query_id INTEGER REFERENCES search_queries (id),
 
       -- The ID of the product returned in this search
-      product_id INTEGER REFERENCES products
+      product_id INTEGER REFERENCES products (id)
     );
 
     -- Product reviews from users
@@ -171,18 +171,19 @@ function initDb() {
   `);
 }
 
-// Helper method to delete all data from the database without dropping tables
-// For testing use only!
+/**
+ * Deletes all rows in FK-safe order. For tests and local resets only.
+ * Child tables that reference users/products/search_queries are cleared first.
+ */
 export function clearDatabaseData() {
-  // Delete all entries under each table
   db.prepare(`DELETE FROM query_search_results`).run();
-  db.prepare(`DELETE FROM search_queries`).run();
-  db.prepare(`DELETE FROM product_prices`).run();
+  db.prepare(`DELETE FROM reviews`).run();
   db.prepare(`DELETE FROM user_cart_items`).run();
-  db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM user_search_history`).run();
+  db.prepare(`DELETE FROM product_prices`).run();
+  db.prepare(`DELETE FROM products`).run();
+  db.prepare(`DELETE FROM search_queries`).run();
   db.prepare(`DELETE FROM users`).run();
-  db.prepare(`DELETE FROM reviews`).run()
 }
 
 initDb();
