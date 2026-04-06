@@ -1,5 +1,7 @@
+import Link from "next/link"
+
 // Represents a single product returned from the API
-interface Item {
+export interface Item {
     position: number
     title: string
     price: string
@@ -16,7 +18,7 @@ interface Item {
 
 // Displays all search results based on price in descending order
 function sortByPriceDescending(a: Item, b: Item): number {
-    if(a.extracted_price != undefined && b.extracted_price != undefined){
+    if (a.extracted_price != undefined && b.extracted_price != undefined) {
         return a.extracted_price - b.extracted_price;
     }
     let aPrice: number = parseFloat(a.price.substring(1));
@@ -25,19 +27,23 @@ function sortByPriceDescending(a: Item, b: Item): number {
 }
 
 // TODO: Stubbed code for sorting prices in ascending order
-function sortByPriceAscending(a: Item, b: Item): number {return 0;}
+function sortByPriceAscending(a: Item, b: Item): number { return 0; }
 
 // TODO: Stubbed code for sorting reviews in descending order
-function sortByReviewsDescending(a: Item, b: Item): number {return 0;}
+function sortByReviewsDescending(a: Item, b: Item): number { return 0; }
 
 // TODO: Stubbed code for sorting reviews in ascending order
-function sortByReviewsAscending(a: Item, b: Item): number {return 0;}
+function sortByReviewsAscending(a: Item, b: Item): number { return 0; }
 
 // Basically renders the product on screen
 function Product(product: Item) {
     return (
         <div>
-            <div><img src={product.thumbnail} alt={product.title} /></div>
+            <div>
+                <Link href = {`/${product.serpapi_product_id}`}>
+                    <img src={product.thumbnail} alt={product.title} />
+                </Link>
+            </div>
             Name: {product.title}<br></br>
             Price: {product.price}<br></br>
             Rating: {product.rating === undefined ? "N/A" : product.rating} from {product.reviews === undefined ? "N/A" : product.reviews} reviews<br></br>
@@ -50,7 +56,7 @@ function Product(product: Item) {
 }
 
 // Handles the actual search query
-export default async function SearchPage({ searchParams, }: {searchParams: Promise<{ [key: string]: string | string[] | undefined }>}) {
+export default async function Page({ searchParams, }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
     const itemSearched = (await searchParams).query
 
     // Determines which sorting algorithm to use from the url, defaulted to sortByPriceDescending()
@@ -65,7 +71,7 @@ export default async function SearchPage({ searchParams, }: {searchParams: Promi
     });
 
     // Stores API query results
-    const items : Array<Item> = await res.json();
+    const items: Array<Item> = await res.json();
 
     // Print search results as JSON
     console.log(items)
@@ -76,12 +82,12 @@ export default async function SearchPage({ searchParams, }: {searchParams: Promi
     if (sortBy === "price-asc") sortedItems.sort(sortByPriceAscending);
     if (sortBy === "rating-desc") sortedItems.sort(sortByReviewsDescending);
     if (sortBy === "rating-asc") sortedItems.sort(sortByReviewsAscending);
-    
+
     // HTML
     return (
         <div>
             <form method="get">
-                <input type="hidden" name="query" value={itemSearched}/>
+                <input type="hidden" name="query" value={itemSearched} />
                 <label>
                     Sort By:{" "}
                     <select name="sortBy" defaultValue={sortBy}>
