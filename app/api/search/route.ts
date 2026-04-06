@@ -1,5 +1,6 @@
 import { filterByPriceHighToLow, filterByPriceLowToHigh, filterByRatingsBest, filterByRatingsHighToLow } from "@/libs/api/filter";
-import { ProductAndLatestPrice, searchUnfiltered } from "@/libs/api/search";
+import { ProductAndLatestPrice } from "@/libs/api/search";
+import { searchUnfilteredWithQueryCache } from "@/libs/api/searchWithQueryCache";
 import { NextResponse } from "next/server";
 
 
@@ -77,7 +78,7 @@ export async function GET(req: Request) {
     }
 
     // Search the cache, or make a new call if needed
-    const productIds = await searchUnfiltered(query);
+    const productIds = await searchUnfilteredWithQueryCache(query);
     let sortedProducts: ProductAndLatestPrice[];
 
     // Delegate filtering to the corresponding `filter` service method

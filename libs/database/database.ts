@@ -168,6 +168,24 @@ function initDb() {
       -- When this review was created
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    -- Product view history for users
+    CREATE TABLE IF NOT EXISTS user_product_views (
+      -- Unique identifier for each view
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      
+      -- The user who viewed the product
+      user_id INTEGER REFERENCES users(id),
+      
+      -- The product that was viewed
+      product_id INTEGER REFERENCES products(id),
+      
+      -- When the product was viewed
+      viewed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      
+      -- Ensure no duplicate views for the same user-product pair
+      UNIQUE(user_id, product_id)
+    );
   `);
 }
 
@@ -184,6 +202,7 @@ export function clearDatabaseData() {
   db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM search_queries`).run();
   db.prepare(`DELETE FROM users`).run();
+  db.prepare('DELETE FROM user_product_views').run();
 }
 
 initDb();
