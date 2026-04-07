@@ -2,7 +2,7 @@
  * This orchestrator will handle searching and caching products and queries.
  */
 
-import { createOrUpdateSearchQuery, deleteCachedSearchResults, getCachedQueryIdIfAny, getCachedSearchResults, insertCachedSearchResults, isCacheStale } from "../database/dao/apiCache";
+import { createOrUpdateSearchQuery, deleteCachedSearchResults, getCachedQueryIdIfAny, getCachedSearchResults, insertCachedSearchResults, isCacheHit } from "../database/dao/apiCache";
 import { Product } from "../database/dao/products";
 import { getShoppingResults } from "./serpapi";
 
@@ -29,7 +29,7 @@ export async function searchUnfiltered(query: string): Promise<ProductAndLatestP
 
   // If already cached and not stale, cache hit
   let queryId = getCachedQueryIdIfAny(normalizedQuery);
-  if (queryId && isCacheStale(queryId, MAX_CACHE_LIFESPAN)) {
+  if (queryId && isCacheHit(queryId, MAX_CACHE_LIFESPAN)) {
     console.log(`[Cache HIT] Query: "${normalizedQuery}"`);
     // Return cached data
     return getCachedSearchResults(queryId);
