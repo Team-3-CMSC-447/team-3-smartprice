@@ -1,3 +1,9 @@
+import {
+  filterByPriceLowToHigh,
+  filterByPriceHighToLow,
+  filterByRatingsHighToLow,
+  filterByRatingsBest,
+} from "@/libs/api/filter";
 import { ProductAndLatestPrice } from "@/libs/api/search";
 
 // Represents a single product from the API
@@ -27,12 +33,15 @@ export default async function SearchPage({ searchParams, }: {searchParams: Promi
     // Set up API request
     const url = new URL("http://localhost:3000/api/search")
     url.searchParams.set("q", query)
-    url.searchParams.set("filter", filter)
+    url.searchParams.set("filter", "price-low-to-high")
 
     // Make an API request
-    const res = await fetch(url.toString())
+    // const res = await fetch(url.toString())
+    const res = await fetch(url.toString(), {
+        next: { revalidate: 300 }
+    })
     let items: ProductAndLatestPrice[] = []
-
+    
     // Check if parsing API results was successful
     try {
         const json = await res.json();
@@ -42,13 +51,30 @@ export default async function SearchPage({ searchParams, }: {searchParams: Promi
         console.error("Error:", err);
     }
 
+    switch (filter) {
+        case "price-low-to-high":
+            items = filterByPriceLowToHigh(items)
+            break
+        case "price-high-to-low":
+            items = filterByPriceHighToLow(items)
+            break
+        case "ratings-high-to-low":
+            items = filterByRatingsHighToLow(items)
+            break
+        case "ratings-best":
+            items = filterByRatingsBest(items)
+            break
+    }
+
     // HTML
     return (
         <div>
             <form method="get">
                 <input type="hidden" name="query" value={query} />
+
+                {/* Displays sorting dropdown for every option */}
                 <label>
-                    Sort By:{" "}
+                    Sort by:
                     <select name="sortBy" defaultValue={filter}>
                         <option value="price-low-to-high">Price - low to high</option>
                         <option value="price-high-to-low">Price - high to low</option>
@@ -56,6 +82,7 @@ export default async function SearchPage({ searchParams, }: {searchParams: Promi
                         <option value="ratings-best">Rating - best</option>
                     </select>
                 </label>
+                
                 <button type="submit">Apply</button>
             </form>
 
