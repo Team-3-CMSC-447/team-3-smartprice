@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,17 +27,43 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-         <div style={{ backgroundColor: "aquamarine", display: "flex",justifyContent: "right"}}>
-                <Link href="/login">
-                  <button style={{ height: "40px", width: "80px" }}>Log In</button>
-                </Link>
-                 <Link href="/register">
-                  <button style={{ height: "40px", width: "80px" }}>Register</button>
-                </Link>
-        
-              </div>
-        {children}
+        <AuthProvider>
+          <div style={{ backgroundColor: "aquamarine", display: "flex", justifyContent: "right" }}>
+            <LoginNav />
+          </div>
+          {children}
+        </AuthProvider>
       </body>
     </html>
+  );
+}
+
+// Client component for auth-aware navigation
+"use client";
+import { useAuth } from "@/context/AuthContext";
+
+function LoginNav() {
+  const { user, logout } = useAuth();
+
+  if (user) {
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <span>Welcome, {user.name}</span>
+        <button onClick={logout} style={{ height: "40px", width: "80px" }}>
+          Logout
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Link href="/login">
+        <button style={{ height: "40px", width: "80px" }}>Log In</button>
+      </Link>
+      <Link href="/register">
+        <button style={{ height: "40px", width: "80px" }}>Register</button>
+      </Link>
+    </>
   );
 }

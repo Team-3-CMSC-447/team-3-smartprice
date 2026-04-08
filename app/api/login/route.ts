@@ -48,4 +48,24 @@ export async function POST(req: Request) {
       { status: 500 }
     );
   }
+
+  const res = NextResponse.json({ success: true });
+    const session = await getIronSession(req, res, sessionOptions);
+    session.user = {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      name: user.name,
+    };
+    await session.save();
+
+    return res;
+
+  } catch (err) {
+    console.error(err);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
 }
