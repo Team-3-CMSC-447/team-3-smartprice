@@ -1,4 +1,4 @@
-import { addPriceHistoryEntryForProduct, createProduct, deletePriceHistoryEntry, deleteProductById, getCompleteProductPriceHistory, getProductById, getProductByProductCode, ProductPriceEntry } from "@/libs/database/dao/products";
+import { addPriceHistoryEntryForProduct, createProduct, deletePriceHistoryEntry, deleteProductById, getCompleteProductPriceHistory, getProductAndPriceById, getProductById, getProductByProductCode, ProductPriceEntry } from "@/libs/database/dao/products";
 import { clearDatabaseData } from "@/libs/database/database";
 
 // After each test, reset the database without destroying schema
@@ -102,6 +102,24 @@ describe("Products DAO Tests", () => {
     // An invalid request should return null rather than empty set.
     const fetchedPrices = getCompleteProductPriceHistory(12345);
     expect(fetchedPrices).toBeNull;
+  });
+
+  // Test 6: Creates a product, adds a price history points, tries getting Product and Latest price
+  test("create a product, adds price, deletes price, ensures its removed", () => {
+    // create the product
+    const productId = createProduct(name, retailer, productCode, productCodeType, 5, 100, "a product link", "a thumbnail");
+    expect(productId).not.toBeNull();
+
+    // Add a price point
+    const price = 100.0;
+    const priceEntryId = addPriceHistoryEntryForProduct(productId!, price);
+    expect(priceEntryId).not.toBeNull;
+
+    const productAndPrice = getProductAndPriceById(productId!);
+    expect(productAndPrice?.name).toEqual(name);
+    expect(productAndPrice?.retailer).toEqual(retailer);
+    expect(productAndPrice?.product_code).toEqual(productCode);
+    expect(productAndPrice?.latest_price).toEqual(price);
   });
 
 });
