@@ -1,3 +1,4 @@
+import { ProductAndLatestPrice } from "@/libs/api/search";
 import { db } from "../database";
 
 /**
@@ -88,6 +89,16 @@ export function getProductByProductCode(product_code: string, product_code_type:
   const result = stmt.get(product_code, product_code_type);
   if(!result) return null;
   return result as Product;
+}
+
+/** Gets a product and its latest price, by its internal ID. */
+export function getProductAndPriceById(id: number): ProductAndLatestPrice | null {
+  const product = getProductById(id);
+  if (!product) return null;
+  const stmt = db.prepare(`SELECT * FROM product_prices WHERE product_id = ? ORDER BY created_at DESC LIMIT 1`);
+  const priceResult = stmt.get(id) as any;
+  if (!priceResult) return null;
+  return { ...product, latest_price: priceResult.price } as ProductAndLatestPrice;
 }
 
 /** Deletes a product by its ID */
