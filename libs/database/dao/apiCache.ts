@@ -23,7 +23,7 @@ export function getCachedQueryIdIfAny(query: string): number | null {
  * 
  * @returns True if the query has been cached AND is not stale. If false, the cache must be updated.
  */
-export function isCacheStale(queryId: number, maxLifespan: number): boolean {
+export function isCacheHit(queryId: number, maxLifespan: number): boolean {
   // Compare the age of the cached entry, if any, against current time
   const stmt = db.prepare(`SELECT (julianday('now') - julianday(created_at)) * 86400 as age_seconds FROM search_queries WHERE id = ?`);
   const result = stmt.get(queryId) as any;
