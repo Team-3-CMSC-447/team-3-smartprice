@@ -44,14 +44,16 @@ export function isCachedSearchFresh(
  * Returns the query's ID (existing or new)
  */
 export function recordSearchQueryRefresh(normalizedQuery: string): number {
-  const upsert = db.prepare(`
+  const row = db
+    .prepare(`
     INSERT INTO search_queries (query) VALUES (?)
     ON CONFLICT(query) DO UPDATE SET created_at = CURRENT_TIMESTAMP
-  `);
-  upsert.run(normalizedQuery);
-  const row = db
-    .prepare(`SELECT id FROM search_queries WHERE query = ?`)
-    .get(normalizedQuery) as { id: number };
+    RETURNING id
+  `)
+    .get(normalizedQuery) as { id: number } | undefined;
+  if (!row) {
+    throw new Error("recordSearchQueryRefresh: expected row after upsert");
+  }
   return row.id;
 }
 
@@ -147,7 +149,7 @@ export function getCachedQueryIdIfAny(query: string): number | null {
   return result.id;
 }
 
-/** Same as {@link getCachedQueryIdIfAny} — kept for callers that used the old `searchQueryCache` name. */
+/** Alias of {@link getCachedQueryIdIfAny} for normalized search strings. */
 export function findCachedQueryId(normalizedQuery: string): number | null {
   return getCachedQueryIdIfAny(normalizedQuery);
 }
@@ -160,13 +162,7 @@ export function findCachedQueryId(normalizedQuery: string): number | null {
  * @returns True if the query has been cached AND is not stale. If false, the cache must be updated.
  */
 export function isCacheHit(queryId: number, maxLifespan: number): boolean {
-  const stmt = db.prepare(
-    `SELECT (julianday('now') - julianday(created_at)) * 86400 as age_seconds FROM search_queries WHERE id = ?`
-  );
-  const result = stmt.get(queryId) as { age_seconds: number } | undefined;
-  if (!result) return false;
-  const ageInSeconds = Math.floor(result.age_seconds);
-  return ageInSeconds < maxLifespan;
+  return isCachedSearchFresh(queryId, maxLifespan);
 }
 
 /**
