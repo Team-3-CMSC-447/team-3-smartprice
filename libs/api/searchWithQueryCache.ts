@@ -13,7 +13,7 @@ import {
   isCachedSearchFresh,
   recordSearchQueryRefresh,
   replaceQuerySearchResults,
-} from "../database/dao/searchQueryCache";
+} from "../database/dao/apiCache";
 
 /**
  * normalizeSearchQuery: Standardizes query strings for consistent cache keys
