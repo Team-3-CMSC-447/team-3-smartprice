@@ -12,7 +12,7 @@ function Product(product: ProductAndLatestPrice) {
             <div>Price: ${product.latest_price}</div>
             <div>Rating: {product.review_score ?? 0} from {product.reviews ?? 0} reviews</div>
             <div>Seller: {product.retailer}</div>
-            <div>Link: <a href={product.product_link}>View</a></div>
+            <div>Link: <a href={product.product_link}>View From Original Website</a></div>
             <div>Position: {product.id}</div>
             <button>Add to Cart</button>
         </div>
