@@ -1,10 +1,13 @@
 import { ProductAndLatestPrice } from "@/libs/api/search";
+import Link from "next/link";
 
 // Represents a single product from the API
 function Product(product: ProductAndLatestPrice) {
     return (
         <div>
-            <img src={product.thumbnail_url} alt={product.name} width={200} />
+            <Link href={`/${product.id}`}>
+                <img src={product.thumbnail_url} alt={product.name} width={200} />
+            </Link>
             <div>Name: {product.name}</div>
             <div>Price: ${product.latest_price}</div>
             <div>Rating: {product.review_score ?? 0} from {product.reviews ?? 0} reviews</div>
@@ -17,7 +20,7 @@ function Product(product: ProductAndLatestPrice) {
 }
 
 // Actually renders the page with results from the API
-export default async function SearchPage({ searchParams, }: {searchParams: Promise<{ [key: string]: string | string[] | undefined }>}) {
+export default async function SearchPage({ searchParams, }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
     const params = await searchParams
     const query = (params.query as string) || ""
 
