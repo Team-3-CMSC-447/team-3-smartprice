@@ -1,13 +1,10 @@
+import { ProductAndLatestPrice } from "@/libs/api/search";
 import { db } from "../database";
-import type { Product } from "./products";
 
 // Tables structure:
 // search_queries: stores normalized query strings with created_at timestamp
 // query_search_results: joins search_queries to products (many-to-many)
 // products & product_prices: store product data and price history
-
-/** Product row plus the latest known price (for display / filtering). */
-export type CachedProductWithLatestPrice = Product & { latest_price: number };
 
 /**
  * Calculates how old a cache entry is in seconds.
@@ -45,11 +42,13 @@ export function isCachedSearchFresh(
  */
 export function recordSearchQueryRefresh(normalizedQuery: string): number {
   const row = db
-    .prepare(`
+    .prepare(
+      `
     INSERT INTO search_queries (query) VALUES (?)
     ON CONFLICT(query) DO UPDATE SET created_at = CURRENT_TIMESTAMP
     RETURNING id
-  `)
+  `,
+    )
     .get(normalizedQuery) as { id: number } | undefined;
   if (!row) {
     throw new Error("recordSearchQueryRefresh: expected row after upsert");
@@ -59,7 +58,9 @@ export function recordSearchQueryRefresh(normalizedQuery: string): number {
 
 /** Removes all product links for this query. Call before inserting a new snapshot to avoid duplicates. */
 export function clearQuerySearchResults(queryId: number): void {
-  db.prepare(`DELETE FROM query_search_results WHERE query_id = ?`).run(queryId);
+  db.prepare(`DELETE FROM query_search_results WHERE query_id = ?`).run(
+    queryId,
+  );
 }
 
 /**
@@ -101,22 +102,15 @@ export function replaceQuerySearchResults(
   }
 }
 
-/** Loads products linked to the query with latest price from `product_prices` (most recent row). */
+/**
+ * Returns the products stored for a cached search, with each product’s most recent price.
+ */
 export function getCachedSearchProductsWithLatestPrices(
   queryId: number,
-): CachedProductWithLatestPrice[] {
+): ProductAndLatestPrice[] {
   const stmt = db.prepare(`
     SELECT
-      p.id,
-      p.name,
-      p.retailer,
-      p.product_code,
-      p.product_code_type,
-      p.review_score,
-      p.reviews,
-      p.product_link,
-      p.thumbnail_url,
-      p.created_at,
+      p.*,
       COALESCE(
         (
           SELECT pp.price
@@ -132,7 +126,7 @@ export function getCachedSearchProductsWithLatestPrices(
     WHERE qsr.query_id = ?
     ORDER BY p.id ASC
   `);
-  return stmt.all(queryId) as CachedProductWithLatestPrice[];
+  return stmt.all(queryId) as ProductAndLatestPrice[];
 }
 
 /**
@@ -185,8 +179,8 @@ export function createOrUpdateSearchQuery(query: string): number {
  * @returns Products linked to this query, with latest price from `product_prices`.
  */
 export function getCachedSearchResults(
-  queryId: number
-): CachedProductWithLatestPrice[] {
+  queryId: number,
+): ProductAndLatestPrice[] {
   return getCachedSearchProductsWithLatestPrices(queryId);
 }
 
@@ -215,7 +209,7 @@ export function deleteCachedSearchResults(queryId: number): boolean {
  */
 export function insertCachedSearchResults(
   queryId: number,
-  productIds: number[]
+  productIds: number[],
 ): boolean {
   try {
     insertQuerySearchResults(queryId, productIds);
