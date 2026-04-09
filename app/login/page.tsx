@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { signIn } from "next-auth/react";
 import { useAuth } from "@/context/AuthContext";
 import styles from "./page.module.css";
 
@@ -27,7 +28,7 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.href = "/api/auth/google";
+    signIn("google");
   };
 
   return (
