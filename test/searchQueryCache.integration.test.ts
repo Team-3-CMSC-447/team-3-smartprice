@@ -13,7 +13,7 @@ import {
   isCachedSearchFresh,
   recordSearchQueryRefresh,
   replaceQuerySearchResults,
-} from "@/libs/database/dao/searchQueryCache";
+} from "@/libs/database/dao/apiCache";
 import { db, clearDatabaseData } from "@/libs/database/database";
 
 // Mock the getShoppingResults function
