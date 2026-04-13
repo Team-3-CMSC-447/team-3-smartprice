@@ -2,10 +2,10 @@ import { ProductAndLatestPrice } from "@/libs/api/search";
 import Link from "next/link";
 
 // Represents a single product from the API
-function Product(product: ProductAndLatestPrice) {
+export function Product(product: ProductAndLatestPrice) {
     return (
         <div>
-            <Link href={`/${product.id}`}>
+            <Link href={`/product/${product.id}`}>
                 <img src={product.thumbnail_url} alt={product.name} width={200} />
             </Link>
             <div>Name: {product.name}</div>

@@ -26,15 +26,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-         <div style={{ backgroundColor: "aquamarine", display: "flex",justifyContent: "right"}}>
-                <Link href="/login">
-                  <button style={{ height: "40px", width: "80px" }}>Log In</button>
-                </Link>
-                 <Link href="/register">
-                  <button style={{ height: "40px", width: "80px" }}>Register</button>
-                </Link>
-        
-              </div>
+        <div style={{ backgroundColor: "aquamarine", display: "flex", justifyContent: "right" }}>
+          <Link href="/login">
+            <button style={{ height: "40px", width: "80px" }}>Log In</button>
+          </Link>
+          <Link href="/register">
+            <button style={{ height: "40px", width: "80px" }}>Register</button>
+          </Link>
+          <Link href="/cart">
+            <button style={{ height: "40px", width: "80px" }}>Cart</button>
+          </Link>
+        </div>
         {children}
       </body>
     </html>
