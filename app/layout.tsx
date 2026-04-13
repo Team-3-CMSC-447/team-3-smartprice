@@ -27,6 +27,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <div style={{ backgroundColor: "aquamarine", display: "flex", justifyContent: "right" }}>
+          <Link href="/">
+            <button style={{ height: "40px", width: "80px" }}>Home</button>
+          </Link>
           <Link href="/login">
             <button style={{ height: "40px", width: "80px" }}>Log In</button>
           </Link>
