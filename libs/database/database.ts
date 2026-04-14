@@ -198,6 +198,7 @@ export function clearDatabaseData() {
   db.prepare(`DELETE FROM reviews`).run();
   db.prepare(`DELETE FROM user_cart_items`).run();
   db.prepare(`DELETE FROM user_search_history`).run();
+  db.prepare(`DELETE FROM user_product_views`).run();
   db.prepare(`DELETE FROM product_prices`).run();
   db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM search_queries`).run();

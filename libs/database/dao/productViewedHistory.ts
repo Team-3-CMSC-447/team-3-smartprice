@@ -24,22 +24,27 @@ const VIEW_LIMIT = 10;
  * Deletes oldest product in history if more than VIEW_LIMIT items exist in history
  */
 export function addProductView(user_id: number, product_id: number): void {
-  // Remove any existing view for this user-product pair
-  db.prepare(`DELETE FROM user_product_views WHERE user_id = ? AND product_id = ?`).run(user_id, product_id);
+  try {
+    // Remove any existing view for this user-product pair (to update timestamp)
+    db.prepare(`DELETE FROM user_product_views WHERE user_id = ? AND product_id = ?`).run(user_id, product_id);
 
-  // Insert the new view
-  db.prepare(`INSERT INTO user_product_views (user_id, product_id) VALUES (?, ?)`).run(user_id, product_id);
+    // Insert the new view
+    db.prepare(`INSERT INTO user_product_views (user_id, product_id) VALUES (?, ?)`).run(user_id, product_id);
 
-  // Delete oldest viewed item
-  db.prepare(`
-    DELETE FROM user_product_views
-    WHERE user_id = ? AND id NOT IN (
-      SELECT id FROM user_product_views 
-      WHERE user_id = ? 
-      ORDER BY viewed_at DESC 
-      LIMIT ?
-    )
-  `).run(user_id, user_id, VIEW_LIMIT);
+    // Delete oldest viewed item if exceeds limit
+    db.prepare(`
+      DELETE FROM user_product_views
+      WHERE user_id = ? AND id NOT IN (
+        SELECT id FROM user_product_views 
+        WHERE user_id = ? 
+        ORDER BY viewed_at DESC 
+        LIMIT ?
+      )
+    `).run(user_id, user_id, VIEW_LIMIT);
+  } catch (err) {
+    console.error(`Error recording product view for user ${user_id}, product ${product_id}:`, err);
+    throw err;
+  }
 }
 
 /*

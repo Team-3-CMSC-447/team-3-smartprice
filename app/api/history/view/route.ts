@@ -18,7 +18,11 @@ export async function POST(req: Request) {
       );
     }
 
-    addProductView(user_id, product_id);
+    // Ensure both are parsed as numbers
+    const userId = parseInt(String(user_id));
+    const productId = parseInt(String(product_id));
+    
+    addProductView(userId, productId);
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (err) {

@@ -1,8 +1,8 @@
 import { getProductAndPriceById } from "@/libs/database/dao/products"
 import Link from "next/link";
 //Route that shows additional information about the product
-export default async function Page({ params }: { params: Promise<{product_id : number}>} ) {
-    const id = (await params).product_id;
+export default async function Page({ params }: { params: Promise<{product_id : string}>} ) {
+    const id = parseInt((await params).product_id);
 
     //Products are stored in db upon search
     const product = getProductAndPriceById(id);
