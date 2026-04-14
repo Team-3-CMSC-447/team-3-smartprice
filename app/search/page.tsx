@@ -23,7 +23,10 @@ function Product(product: ProductAndLatestPrice) {
 export default async function SearchPage({ searchParams, }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
     const params = await searchParams
     const query = (params.query as string) || ""
-
+    const minPrice = (params.minPrice as string) || "";
+    const maxPrice = (params.maxPrice as string) || "";
+    const minRating = (params.minRating as string) || "";
+    const maxRating = (params.maxRating as string) || "";
     // Default sorting algorithm
     const filter = (params.sortBy as string) || "price-low-to-high"
 
@@ -31,6 +34,10 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
     const url = new URL("http://localhost:3000/api/search")
     url.searchParams.set("q", query)
     url.searchParams.set("filter", filter)
+    url.searchParams.set("minPrice", minPrice);
+    url.searchParams.set("maxPrice", maxPrice);
+    url.searchParams.set("minRating", minRating);
+    url.searchParams.set("maxRating", maxRating);
 
     // Make an API request
     const res = await fetch(url.toString())
@@ -49,6 +56,8 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
     return (
         <div>
             <form method="get">
+
+                {/* Sort dropdown */}
                 <input type="hidden" name="query" value={query} />
                 <label>
                     Sort By:{" "}
@@ -59,7 +68,30 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
                         <option value="ratings-best">Rating - best</option>
                     </select>
                 </label>
-                <button type="submit">Apply</button>
+
+                {/* Filter prices */}
+                <label>
+                    <div>
+                        Filter by price:{" "}
+                        <input type="number" name="minPrice" placeholder="min" defaultValue={minPrice}/>
+                        {" - "}
+                        <input type="number" name="maxPrice" placeholder="max" defaultValue={maxPrice}/>
+                    </div>
+                </label>
+
+                {/* Filter ratings */}
+                <label>
+                    <div>
+                        Filter by ratings:{" "}
+                        <input type="number" name="minRating" placeholder="min" defaultValue={minRating}/>
+                        {" - "}
+                        <input type="number" name="maxRating" placeholder="max" defaultValue={maxRating}/>
+                    </div>
+                </label>
+                
+                <div>
+                    <button type="submit">Apply</button>
+                </div>
             </form>
 
             {items.map(item => (
