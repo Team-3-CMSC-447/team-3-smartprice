@@ -44,9 +44,6 @@ export default async function RootLayout({
                       <p style={{ paddingRight: '10px'}}>
                         Welcome, {user.name}
                       </p>
-                      <Link href="/history">
-                        <button style={{ height: "40px", width: "80px" }}>History</button>
-                      </Link>
                       <Link href="/logout">
                         <button style={{ height: "40px", width: "80px" }}>Log Out</button>
                       </Link>
