@@ -1,4 +1,6 @@
+import { SessionData, sessionOptions } from "@/libs/auth/session";
 import { getUserByUsername, verifyUsernamePassword } from "@/libs/database/dao/users";
+import { getIronSession, IronSession } from "iron-session";
 import { NextResponse } from "next/server";
 
 /**
@@ -36,10 +38,15 @@ export async function POST(req: Request) {
       );
     }
 
-    // TODO: Session logic should be called here to actually log in the account
-    // Then the returned session ID will be set as a cookie in the response.
+    // Create a session for the user
+    const res = NextResponse.json({ success: true });
+    const session = await getIronSession<SessionData>(req, res, sessionOptions);
+    // Set the user ID
+    session.user = {id: user.id};
+    await session.save();
 
-    return NextResponse.json({}, {status: 200});
+    // Then the returned session ID will be set as a cookie in the response.
+    return res;
 
   } catch (err) {
     console.error(err);
