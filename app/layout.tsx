@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
+import { AuthProvider } from "@/context/AuthContext";
+import { LoginNav } from "@/components/LoginNav";
+import { SessionProvider } from "next-auth/react";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,16 +28,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-         <div style={{ backgroundColor: "aquamarine", display: "flex",justifyContent: "right"}}>
-                <Link href="/login">
-                  <button style={{ height: "40px", width: "80px" }}>Log In</button>
-                </Link>
-                 <Link href="/register">
-                  <button style={{ height: "40px", width: "80px" }}>Register</button>
-                </Link>
-        
-              </div>
-        {children}
+        <SessionProvider>
+          <AuthProvider>
+            <div style={{ backgroundColor: "aquamarine", display: "flex", justifyContent: "right" }}>
+              <LoginNav />
+            </div>
+            {children}
+          </AuthProvider>
+        </SessionProvider>
       </body>
     </html>
   );
