@@ -1,4 +1,4 @@
-import { filterByPriceHighToLow, filterByPriceLowToHigh, filterByRatingsBest, filterByRatingsHighToLow } from "@/libs/api/filter";
+import { filterByPriceHighToLow, filterByPriceLowToHigh, filterByRatingsBest, filterByRatingsHighToLow, filterByPriceRange, filterByRatingsRange } from "@/libs/api/filter";
 import { ProductAndLatestPrice, searchUnfiltered } from "@/libs/api/search";
 import { NextResponse } from "next/server";
 
@@ -28,7 +28,10 @@ export async function GET(req: Request) {
     const startIndex = searchParams.get("start");
     const format = searchParams.get("format") || "products";
     const filter = searchParams.get("filter");
-
+    const minPrice = searchParams.get("minPrice");
+    const maxPrice = searchParams.get("maxPrice");
+    const minRating = searchParams.get("minRating");
+    const maxRating = searchParams.get("maxRating");
     // Validate query
     if (!query || query.trim().length === 0) {
       return NextResponse.json(
@@ -78,21 +81,40 @@ export async function GET(req: Request) {
 
     // Search the cache, or make a new call if needed
     const productIds = await searchUnfiltered(query);
+    let products = productIds; // Prevents sorting from completely forgetting it should've been filtered
     let sortedProducts: ProductAndLatestPrice[];
+
+    // For filtering price range
+    if (minPrice !== null || maxPrice !== null) {
+      products = filterByPriceRange(
+        products,
+        minPrice ? Number(minPrice) : undefined,
+        maxPrice ? Number(maxPrice) : undefined
+      );
+    }
+
+    // For filtering ratings range
+    if (minRating !== null || maxRating !== null) {
+      products = filterByRatingsRange(
+        products,
+        minRating ? Number(minRating) : undefined,
+        maxRating ? Number(maxRating) : undefined
+      );
+    }
 
     // Delegate filtering to the corresponding `filter` service method
     switch(filter) {
       case "price-low-to-high":
-        sortedProducts = filterByPriceLowToHigh(productIds);
+        sortedProducts = filterByPriceLowToHigh(products);
         break;
       case "price-high-to-low":
-        sortedProducts = filterByPriceHighToLow(productIds);
+        sortedProducts = filterByPriceHighToLow(products);
         break;
       case "ratings-high-to-low":
-        sortedProducts = filterByRatingsHighToLow(productIds);
+        sortedProducts = filterByRatingsHighToLow(products);
         break;
       case "ratings-best":
-        sortedProducts = filterByRatingsBest(productIds);
+        sortedProducts = filterByRatingsBest(products);
         break;
       default:
         return NextResponse.json(

@@ -50,3 +50,48 @@ export function filterByRatingsBest(products: ProductAndLatestPrice[]): ProductA
     return scoreB - scoreA; // Highest score first
   });
 }
+
+/**
+ * Filters products and returns a list of populated product data.
+ * 
+ * @param products An unfiltered list of products matching some query.
+ * 
+ * @returns A list of products, filtered by price using some algorithm factoring in number of ratings and overall score.
+ */
+export function filterByPriceRange(
+  products: ProductAndLatestPrice[],
+  minPrice?: number,
+  maxPrice?: number
+): ProductAndLatestPrice[] {
+
+  const min = minPrice ?? 0;
+  const max = maxPrice ?? Infinity;
+
+  return products.filter(product => {
+const price = product.latest_price;
+    return price >= min && price <= max;
+  });
+}
+
+/**
+ * Filters products and returns a list of populated product data.
+ * 
+ * @param products An unfiltered list of products matching some query.
+ * 
+ * @returns A list of products, filtered by ratings using some algorithm factoring in number of ratings and overall score.
+ */
+export function filterByRatingsRange(
+  products: ProductAndLatestPrice[],
+  minRating?: number,
+  maxRating?: number
+): ProductAndLatestPrice[] {
+
+  return products.filter(product => {
+    const rating = product.review_score ?? 0;
+
+    if (minRating !== undefined && rating < minRating) return false;
+    if (maxRating !== undefined && rating > maxRating) return false;
+
+    return true;
+  });
+}
