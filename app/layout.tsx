@@ -33,7 +33,9 @@ export default function RootLayout({
                  <Link href="/register">
                   <button style={{ height: "40px", width: "80px" }}>Register</button>
                 </Link>
-        
+                <Link href="/history">
+                  <button style={{ height: "40px", width: "80px" }}>History</button>
+                </Link>
               </div>
         {children}
       </body>
