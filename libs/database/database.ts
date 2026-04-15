@@ -61,6 +61,18 @@ function initDb() {
       -- The type of product code (GTIN, SKU, whatever)
       product_code_type TEXT NOT NULL,
 
+      -- The overall review score
+      review_score DOUBLE NOT NULL,
+
+      -- The number of reviews
+      reviews INTEGER NOT NULL,
+
+      -- The product link, from original retailer
+      product_link TEXT NOT NULL,
+
+      -- The thumbnail url, from api
+      thumbnail_url TEXT NOT NULL,
+
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -112,6 +124,29 @@ function initDb() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
+    -- Cached search query phrases
+    CREATE TABLE IF NOT EXISTS search_queries (
+
+      -- The unique identifier for this search query
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+      -- The search query string (normalized)
+      query TEXT NOT NULL UNIQUE,
+
+      -- When this cache entry was created
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Relates query phrases to their result products, not in any particular order.
+    CREATE TABLE IF NOT EXISTS query_search_results (
+
+      -- The search query
+      query_id INTEGER REFERENCES search_queries (id),
+
+      -- The ID of the product returned in this search
+      product_id INTEGER REFERENCES products (id)
+    );
+
     -- Product reviews from users
     CREATE TABLE IF NOT EXISTS reviews (
 
@@ -133,19 +168,41 @@ function initDb() {
       -- When this review was created
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    -- Product view history for users
+    CREATE TABLE IF NOT EXISTS user_product_views (
+      -- Unique identifier for each view
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      
+      -- The user who viewed the product
+      user_id INTEGER REFERENCES users(id),
+      
+      -- The product that was viewed
+      product_id INTEGER REFERENCES products(id),
+      
+      -- When the product was viewed
+      viewed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      
+      -- Ensure no duplicate views for the same user-product pair
+      UNIQUE(user_id, product_id)
+    );
   `);
 }
 
-// Helper method to delete all data from the database without dropping tables
-// For testing use only!
+/**
+ * Deletes all rows in FK-safe order. For tests and local resets only.
+ * Child tables that reference users/products/search_queries are cleared first.
+ */
 export function clearDatabaseData() {
-  // Delete all entries under each table
-  db.prepare(`DELETE FROM product_prices`).run();
+  db.prepare(`DELETE FROM query_search_results`).run();
+  db.prepare(`DELETE FROM reviews`).run();
   db.prepare(`DELETE FROM user_cart_items`).run();
-  db.prepare(`DELETE FROM products`).run();
   db.prepare(`DELETE FROM user_search_history`).run();
+  db.prepare(`DELETE FROM product_prices`).run();
+  db.prepare(`DELETE FROM products`).run();
+  db.prepare(`DELETE FROM search_queries`).run();
   db.prepare(`DELETE FROM users`).run();
-  db.prepare(`DELETE FROM reviews`).run()
+  db.prepare('DELETE FROM user_product_views').run();
 }
 
 initDb();

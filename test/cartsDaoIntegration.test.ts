@@ -22,14 +22,14 @@ describe("Carts DAO Tests", () => {
     expect(user).not.toBeNull();
 
     // create the products and add them to cart. each has their own code
-    const productId = createProduct(name, retailer, "1", productCodeType);
+    const productId = createProduct(name, retailer, "1", productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId).not.toBeNull();
     expect(addItemToUserCart(user?.id!, productId!)).not.toBeNull();
 
     // wait before adding another item, since ordering is time-sensitive
     await sleep(1000);
 
-    const productId2 = createProduct(name, retailer, "2", productCodeType);
+    const productId2 = createProduct(name, retailer, "2", productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId2).not.toBeNull();
     expect(addItemToUserCart(user?.id!, productId2!)).not.toBeNull();
 
@@ -53,12 +53,12 @@ describe("Carts DAO Tests", () => {
 
     // create the products and add them to cart. each has their own code
     // ignore time ordering for this test, so no sleeps
-    const productId = createProduct(name, retailer, "1", productCodeType);
+    const productId = createProduct(name, retailer, "1", productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId).not.toBeNull();
     const cartItemToDeleteId = addItemToUserCart(user?.id!, productId!);
     expect(cartItemToDeleteId).not.toBeNull();
 
-    const productId2 = createProduct(name, retailer, "2", productCodeType);
+    const productId2 = createProduct(name, retailer, "2", productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId2).not.toBeNull();
     expect(addItemToUserCart(user?.id!, productId2!)).not.toBeNull();
 
@@ -81,11 +81,11 @@ describe("Carts DAO Tests", () => {
 
     // create the products and add them to cart. each has their own code
     // ignore time ordering for this test, so no sleeps
-    const productId = createProduct(name, retailer, "1", productCodeType);
+    const productId = createProduct(name, retailer, "1", productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId).not.toBeNull();
     expect(addItemToUserCart(user?.id!, productId!)).not.toBeNull();
 
-    const productId2 = createProduct(name, retailer, "2", productCodeType);
+    const productId2 = createProduct(name, retailer, "2", productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId2).not.toBeNull();
     expect(addItemToUserCart(user?.id!, productId2!)).not.toBeNull();
 

@@ -1,4 +1,5 @@
-import { searchGoogleShopping, getShoppingResults } from "@/libs/serpapi";
+import { filterByPriceHighToLow, filterByPriceLowToHigh, filterByRatingsBest, filterByRatingsHighToLow, filterByPriceRange, filterByRatingsRange } from "@/libs/api/filter";
+import { ProductAndLatestPrice, searchUnfiltered } from "@/libs/api/search";
 import { NextResponse } from "next/server";
 
 
@@ -9,6 +10,9 @@ import { NextResponse } from "next/server";
  *   - num: Number of results to return (optional, default: 10)
  *   - start: Starting index for pagination (optional, default: 0)
  *   - format: Response format - 'full' for all data or 'products' for just results (optional, default: 'products')
+ *   - filter: Required. How to filter results, can be: "price-low-to-high", "price-high-to-low", "ratings-high-to-low", "ratings-best"
+ * 
+ * Returns a sorted list of product data, and the latest price values of each.
  * 
  * Example requests:
  *   GET /api/search?q=laptop&num=5
@@ -23,7 +27,11 @@ export async function GET(req: Request) {
     const numResults = searchParams.get("num");
     const startIndex = searchParams.get("start");
     const format = searchParams.get("format") || "products";
-
+    const filter = searchParams.get("filter");
+    const minPrice = searchParams.get("minPrice");
+    const maxPrice = searchParams.get("maxPrice");
+    const minRating = searchParams.get("minRating");
+    const maxRating = searchParams.get("maxRating");
     // Validate query
     if (!query || query.trim().length === 0) {
       return NextResponse.json(
@@ -56,91 +64,68 @@ export async function GET(req: Request) {
       options.startIndex = parsed;
     }
 
-    // Get results based on format
-    let responseData;
-    if (format === "full") {
-      responseData = await searchGoogleShopping(query, options);
-    } else {
-      // Default 'products' format
-      responseData = await getShoppingResults(query, options);
-    }
-
-    return NextResponse.json(responseData, { status: 200 });
-  } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Unknown error occurred";
-
-    console.error("Search API error:", errorMessage);
-
-    return NextResponse.json(
-      { error: `Failed to search products: ${errorMessage}` },
-      { status: 500 }
-    );
-  }
-}
-
-/**
- * POST /api/search
- * Alternative POST endpoint for product search
- * Request body should contain:
- *   - q: The product search query (required)
- *   - num: Number of results (optional)
- *   - start: Starting index for pagination (optional)
- *   - format: Response format (optional)
- * 
- * Expected JSON body:
- * {
- *   "q": "laptop",
- *   "num": 5,
- *   "start": 0,
- *   "format": "products"
- * }
- */
-export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const { q: query, num: numResults, start: startIndex, format } = body;
-
-    // Validate query
-    if (!query || typeof query !== "string" || query.trim().length === 0) {
+    // Validate filter parameter, which must be one that we support internally
+    if(!filter){
       return NextResponse.json(
-        { error: "Search query (q field) is required and must be a string" },
+        { error: "A filter parameter must be provided." },
+        { status: 400 }
+      );
+    }
+    const filterOpts = ["price-low-to-high", "price-high-to-low", "ratings-high-to-low", "ratings-best"];
+    if (!filterOpts.includes(filter)) {
+      return NextResponse.json(
+        { error: "Invalid filter type. Valid options are: " + filterOpts.join(", ") },
         { status: 400 }
       );
     }
 
-    // Parse optional parameters
-    const options: { numResults?: number; startIndex?: number } = {};
-    if (numResults !== undefined) {
-      if (typeof numResults !== "number" || numResults < 1) {
+    // Search the cache, or make a new call if needed
+    const productIds = await searchUnfiltered(query);
+    let products = productIds; // Prevents sorting from completely forgetting it should've been filtered
+    let sortedProducts: ProductAndLatestPrice[];
+
+    // For filtering price range
+    if (minPrice !== null || maxPrice !== null) {
+      products = filterByPriceRange(
+        products,
+        minPrice ? Number(minPrice) : undefined,
+        maxPrice ? Number(maxPrice) : undefined
+      );
+    }
+
+    // For filtering ratings range
+    if (minRating !== null || maxRating !== null) {
+      products = filterByRatingsRange(
+        products,
+        minRating ? Number(minRating) : undefined,
+        maxRating ? Number(maxRating) : undefined
+      );
+    }
+
+    // Delegate filtering to the corresponding `filter` service method
+    switch(filter) {
+      case "price-low-to-high":
+        sortedProducts = filterByPriceLowToHigh(products);
+        break;
+      case "price-high-to-low":
+        sortedProducts = filterByPriceHighToLow(products);
+        break;
+      case "ratings-high-to-low":
+        sortedProducts = filterByRatingsHighToLow(products);
+        break;
+      case "ratings-best":
+        sortedProducts = filterByRatingsBest(products);
+        break;
+      default:
         return NextResponse.json(
-          { error: "num must be a positive integer" },
+          { error: "Invalid filter type. Valid options are: " + filterOpts.join(", ") },
           { status: 400 }
         );
-      }
-      options.numResults = Math.min(numResults, 100);
     }
 
-    if (startIndex !== undefined) {
-      if (typeof startIndex !== "number" || startIndex < 0) {
-        return NextResponse.json(
-          { error: "start must be a non-negative integer" },
-          { status: 400 }
-        );
-      }
-      options.startIndex = startIndex;
-    }
+    // Return the list of sorted products and their latest prices.
+    return NextResponse.json(sortedProducts, { status: 200 });
 
-    // Get results based on format
-    let responseData;
-    if (format === "full") {
-      responseData = await searchGoogleShopping(query, options);
-    } else {
-      // Default 'products' format
-      responseData = await getShoppingResults(query, options);
-    }
-
-    return NextResponse.json(responseData, { status: 200 });
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error occurred";
