@@ -37,7 +37,8 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/");
+    //router.push("/");
+    window.location.href = "/"
 }
     // Page setup
     return (
