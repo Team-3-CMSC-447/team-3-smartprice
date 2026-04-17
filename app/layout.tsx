@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getUserById, User } from "@/libs/database/dao/users";
+import { LogoutButton } from "@/components/LogoutButton";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,9 +48,7 @@ export default async function RootLayout({
                       <Link href="/history">
                         <button style={{ height: "40px", width: "80px" }}>History</button>
                       </Link>
-                      <Link href="/logout">
-                        <button style={{ height: "40px", width: "80px" }}>Log Out</button>
-                      </Link>
+                      <LogoutButton/>
                     </>
                   )
                   // Else if not logged in, show login/register buttons
