@@ -6,7 +6,7 @@ import { createOrUpdateSearchQuery, deleteCachedSearchResults, getCachedQueryIdI
 import { Product } from "../database/dao/products";
 import { getShoppingResults } from "./serpapi";
 
-export const MAX_CACHE_LIFESPAN = 604800; // in seconds
+export const MAX_CACHE_LIFESPAN = 259200; // 3 days in seconds
 
 // A type for the product metadata and just the latest price point. For use in rendering and filtering
 export interface ProductAndLatestPrice extends Product {
