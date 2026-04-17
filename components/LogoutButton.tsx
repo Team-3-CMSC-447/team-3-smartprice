@@ -5,7 +5,7 @@
  */
 export function LogoutButton() {
   return (
-    <button type="button" className="navBtn" onClick={
+    <button style={{ height: "40px", width: "80px" }} onClick={
       async () => {
         await fetch("/api/logout");
         window.location.href = "/"
