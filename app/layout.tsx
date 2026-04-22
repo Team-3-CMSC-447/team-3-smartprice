@@ -36,36 +36,39 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-         <div style={{ backgroundColor: "aquamarine", display: "flex",justifyContent: "right"}}>
-                {
-                  // If logged in, then user exists so greet them and show user controls
-                  user ? 
-                  (
-                    <>
-                      <p style={{ paddingRight: '10px'}}>
-                        Welcome, {user.name}
-                      </p>
-                      <Link href="/history">
-                        <button style={{ height: "40px", width: "80px" }}>History</button>
-                      </Link>
-                      <LogoutButton/>
-                    </>
-                  )
-                  // Else if not logged in, show login/register buttons
-                  :(
-                    <>
-                      <Link href="/login">
-                        <button style={{ height: "40px", width: "80px" }}>Log In</button>
-                      </Link>
-                      <Link href="/register">
-                        <button style={{ height: "40px", width: "80px" }}>Register</button>
-                      </Link>
-                    </>
-                  )
-                }
+        <div style={{ backgroundColor: "aquamarine", display: "flex", justifyContent: "right" }}>
+          <Link href={"/"}>
+            <button style={{ height: "40px", width: "80px",justifyContent: "left"}}>Home</button>
+          </Link>
+          {
+            // If logged in, then user exists so greet them and show user controls
+            user ?
+              (
+                <>
+                  <p style={{ paddingRight: '10px' }}>
+                    Welcome, {user.name}
+                  </p>
+                  <Link href="/history">
+                    <button style={{ height: "40px", width: "80px" }}>History</button>
+                  </Link>
+                  <LogoutButton />
+                </>
+              )
+              // Else if not logged in, show login/register buttons
+              : (
+                <>
+                  <Link href="/login">
+                    <button style={{ height: "40px", width: "80px" }}>Log In</button>
+                  </Link>
+                  <Link href="/register">
+                    <button style={{ height: "40px", width: "80px" }}>Register</button>
+                  </Link>
+                </>
+              )
+          }
 
-        
-              </div>
+
+        </div>
         {children}
       </body>
     </html>
