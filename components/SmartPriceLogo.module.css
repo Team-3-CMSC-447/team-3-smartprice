@@ -1,0 +1,45 @@
+.brand {
+  display: block;
+  font-family: var(--font-geist-sans, system-ui), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 9vw, 4.25rem);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-align: center;
+  /* Wide multi-stop gradient so shifting position reads as “color motion” */
+  background: linear-gradient(
+    105deg,
+    #003a41 0%,
+    #004c54 12%,
+    #006d77 28%,
+    #00989e 42%,
+    #ffb703 52%,
+    #ffc933 62%,
+    #006d77 78%,
+    #004c54 88%,
+    #003a41 100%
+  );
+  background-size: 240% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brandFlow 13s ease-in-out infinite;
+}
+
+@keyframes brandFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand {
+    animation: none;
+    background-position: 35% 50%;
+  }
+}
