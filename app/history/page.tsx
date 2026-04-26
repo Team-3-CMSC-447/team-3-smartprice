@@ -11,7 +11,9 @@ export const dynamic = 'force-dynamic';
 function Product(product: ProductWithLatestPrice) {
   return (
     <div>
-      <img src={product.thumbnail_url} alt={product.name} width={200} />
+      <Link href={`/product/${product.id}`}>
+        <img src={product.thumbnail_url} alt={product.name} width={200} />
+      </Link>
       <div>Name: {product.name}</div>
       <div>Price: ${product.latest_price}</div>
       <div>Rating: {product.review_score ?? 0} from {product.reviews ?? 0} reviews</div>
