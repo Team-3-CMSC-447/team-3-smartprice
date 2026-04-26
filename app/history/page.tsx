@@ -27,7 +27,7 @@ export default async function HistoryPage() {
   // Get user's ID from session
   const session = await getIronSession<SessionData> (
     await cookies(),
-    sessionOptions
+    sessionOptions,
   );
   const userId = session.user?.id;
 
@@ -35,9 +35,22 @@ export default async function HistoryPage() {
     return (
       <div>
         <h1>Recently Viewed Products</h1>
-        <p>Please <Link href="/login">login in</Link> to view your history.</p>
+        <p>Please <Link href="/login">log in</Link> to view your history.</p>
       </div>
     );
   }
   const products: ProductWithLatestPrice[] = getRecentViewedProducts(userId);
+
+  return (
+    <div>
+      <h1>Recently Viewed Products</h1>
+      {products.length === 0 ? (
+        <p>No products viewed yet.</p>
+      ) : (
+        products.map(product => (
+          <Product key={product.id} {...product} />
+        ))
+      )}
+    </div>
+  );
 }
