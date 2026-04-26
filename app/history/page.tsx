@@ -34,6 +34,7 @@ export default async function HistoryPage() {
   );
   const userId = session.user?.id;
 
+  // If ID is not valid then tell user to log in
   if (!userId) {
     return (
       <div>
@@ -42,8 +43,11 @@ export default async function HistoryPage() {
       </div>
     );
   }
+
+  // Get products in user's history
   const products: ProductWithLatestPrice[] = getRecentViewedProducts(userId);
 
+  // Display products
   return (
     <div>
       <h1>Recently Viewed Products</h1>

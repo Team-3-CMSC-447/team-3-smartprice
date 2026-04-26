@@ -21,12 +21,14 @@ export default async function Page({ params }: { params: Promise<{product_id : n
 
     const priceHistory = getCompleteProductPriceHistory(product.id) as ProductPriceEntry[];
     
+    // Get user's ID
     const session = await getIronSession<SessionData> (
         await cookies(),
         sessionOptions
     );
     const userId = session.user?.id;
 
+    // If ID is valid then add the product to their history
     if (userId) {
         addProductView(userId, product.id);
     }
