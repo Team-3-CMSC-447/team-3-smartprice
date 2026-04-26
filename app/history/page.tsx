@@ -18,6 +18,7 @@ function Product(product: ProductWithLatestPrice) {
       <div>Seller: {product.retailer}</div>
       <div>Link: <a href={product.product_link}>View</a></div>
       <div>Viewed: {new Date(product.viewed_at).toLocaleString()}</div>
+      <button>Add to Cart</button>
     </div>
   );
 }
