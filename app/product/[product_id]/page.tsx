@@ -1,6 +1,10 @@
 import PriceChart from "@/components/PriceChart";
 import { getCompleteProductPriceHistory, getProductAndPriceById, ProductPriceEntry } from "@/libs/database/dao/products"
 import Link from "next/link";
+import { SessionData, sessionOptions } from "@/libs/auth/session";
+import { addProductView } from "@/libs/database/dao/productViewedHistory";
+import { getIronSession } from "iron-session";
+import { cookies } from "next/headers";
 
 /**
  * Route that shows additional information about the product
@@ -17,6 +21,16 @@ export default async function Page({ params }: { params: Promise<{product_id : n
 
     const priceHistory = getCompleteProductPriceHistory(product.id) as ProductPriceEntry[];
     
+    const session = await getIronSession<SessionData> (
+        await cookies(),
+        sessionOptions
+    );
+    const userId = session.user?.id;
+
+    if (userId) {
+        addProductView(userId, product.id);
+    }
+
     return (
         <div>
             <img src={product.thumbnail_url} alt={product.name} width={400}/><br></br>
