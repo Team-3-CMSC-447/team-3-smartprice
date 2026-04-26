@@ -1,5 +1,7 @@
-import { getRecentViewedProducts } from "@/libs/database/dao/productViewedHistory";
+import { getRecentViewedProducts, addProductView } from "@/libs/database/dao/productViewedHistory";
 import { NextResponse } from "next/server";
+import { getIronSession } from "iron-session";
+import { SessionData, sessionOptions } from "@/libs/auth/session";
 
 /**
  * This API endpoint handles getting viewed product history as JSON array
@@ -8,21 +10,56 @@ import { NextResponse } from "next/server";
  */
 export async function GET(req: Request) {
   try {
-    const { searchParams } = new URL(req.url);
-    const user_id = searchParams.get("user_id");
+    const res = NextResponse.json({});
+    const session = await getIronSession<SessionData>(req, res, sessionOptions);
+    const userId = session.user?.id;
 
-    if (!user_id) {
+    if (!userId) {
       return NextResponse.json(
-        { error: "user_id parameter required" },
+        { error: "Not authenticated" },
         { status: 400 }
       );
     }
 
-    const products = getRecentViewedProducts(parseInt(user_id));
+    const products = getRecentViewedProducts(userId);
 
     return NextResponse.json(products, { status: 200 });
   } catch (err) {
     console.error("Error fetching product history:", err);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const res = NextResponse.json({});
+    const session = await getIronSession<SessionData>(req, res, sessionOptions);
+    const userId = session.user?.id;
+
+    if (!userId) {
+      return NextResponse.json(
+        { error: "Not authenticated" },
+        { status: 400 }
+      );
+    }
+
+    const { product_id } = await req.json();
+    const productId = Number(product_id);
+
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return NextResponse.json(
+        { error: "Invalid product ID" },
+        { status: 400 }
+      );
+    }
+
+    addProductView(userId, productId);
+    return NextResponse.json({ success: true }, {status: 200});
+  } catch (err) {
+    console.error("Error adding product view:", err);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
