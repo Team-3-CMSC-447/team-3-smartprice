@@ -1,5 +1,9 @@
 import { ProductAndLatestPrice } from "@/libs/api/search";
+import { addItemToUserCart } from "@/libs/database/dao/carts";
 import Link from "next/link";
+import { SessionData, sessionOptions } from "@/libs/auth/session";
+import { getIronSession } from "iron-session";
+import { cookies } from "next/headers";
 
 // Represents a single product from the API
 function Product(product: ProductAndLatestPrice) {
@@ -14,7 +18,22 @@ function Product(product: ProductAndLatestPrice) {
             <div>Seller: {product.retailer}</div>
             <div>Link: <a href={product.product_link}>View From Original Website</a></div>
             <div>Position: {product.id}</div>
-            <button>Add to Cart</button>
+            <button onClick={async () => {
+                "use server"
+
+                const session = await getIronSession<SessionData>(
+                    await cookies(),
+                    sessionOptions,
+                );
+                const userId = session.user?.id;
+
+                if (!userId) {
+                    console.log("Not logged in");
+                    return;
+                }
+                addItemToUserCart(userId, product.id);
+                console.log("Added successfully");
+            }}>Add to Cart</button>
         </div>
     );
 }
@@ -73,9 +92,9 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
                 <label>
                     <div>
                         Filter by price:{" "}
-                        <input type="number" name="minPrice" placeholder="min" defaultValue={minPrice}/>
+                        <input type="number" name="minPrice" placeholder="min" defaultValue={minPrice} />
                         {" - "}
-                        <input type="number" name="maxPrice" placeholder="max" defaultValue={maxPrice}/>
+                        <input type="number" name="maxPrice" placeholder="max" defaultValue={maxPrice} />
                     </div>
                 </label>
 
@@ -83,12 +102,12 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
                 <label>
                     <div>
                         Filter by ratings:{" "}
-                        <input type="number" name="minRating" placeholder="min" defaultValue={minRating}/>
+                        <input type="number" name="minRating" placeholder="min" defaultValue={minRating} />
                         {" - "}
-                        <input type="number" name="maxRating" placeholder="max" defaultValue={maxRating}/>
+                        <input type="number" name="maxRating" placeholder="max" defaultValue={maxRating} />
                     </div>
                 </label>
-                
+
                 <div>
                     <button type="submit">Apply</button>
                 </div>
