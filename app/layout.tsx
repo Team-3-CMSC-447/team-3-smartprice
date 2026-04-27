@@ -41,9 +41,7 @@ export default async function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <header className="appHeader">
           <div className="navInner">
-            <Link href="/" className="navBtn">
-              Home
-            </Link>
+          
             {
               // If logged in, then user exists so greet them and show user controls
               user ? (
@@ -51,6 +49,9 @@ export default async function RootLayout({
                   <p className="navWelcome">Welcome, {user.name}</p>
                   <Link href="/history" className="navBtn">
                     History
+                  </Link>
+                  <Link href={`cart/${user.id}`} className="navBtn">
+                    Your Cart
                   </Link>
                   <LogoutButton />
                 </>
@@ -66,6 +67,9 @@ export default async function RootLayout({
                 </>
               )
             }
+              <Link href="/" className="navBtn">
+              Home
+            </Link>
           </div>
         </header>
         {children}
