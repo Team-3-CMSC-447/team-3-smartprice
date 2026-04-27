@@ -50,7 +50,7 @@ export default async function RootLayout({
                   <Link href="/history" className="navBtn">
                     History
                   </Link>
-                  <Link href={`cart/${user.id}`} className="navBtn">
+                  <Link href="/cart" className="navBtn">
                     Your Cart
                   </Link>
                   <LogoutButton />
