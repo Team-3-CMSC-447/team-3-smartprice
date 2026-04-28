@@ -4,6 +4,8 @@ import Link from "next/link";
 import { SessionData, sessionOptions } from "@/libs/auth/session";
 import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
+import { Suspense } from "react";
+import Loading from "./loading";
 
 // Represents a single product from the API
 function Product(product: ProductAndLatestPrice) {
@@ -74,6 +76,7 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
     // HTML
     return (
         <div>
+            <Suspense fallback ={<Loading></Loading>}>
             <form method="get">
 
                 {/* Sort dropdown */}
@@ -118,6 +121,7 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
                     <Product {...item} />
                 </div>
             ))}
+            </Suspense>
         </div>
     );
 }
