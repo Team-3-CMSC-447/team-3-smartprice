@@ -70,10 +70,8 @@ export default function LoginPage() {
       <div className={styles.shell}>
         <div className={styles.box}>
           <div className={styles.inner}>
-            <div className={styles.logoEnter}>
-              <div className={styles.logoWrap}>
-                <SmartPriceLogo className={styles.logoWordmark} />
-              </div>
+            <div className={styles.logoWrap}>
+              <SmartPriceLogo className={styles.logoWordmark} />
             </div>
 
             <header className={styles.header}>
