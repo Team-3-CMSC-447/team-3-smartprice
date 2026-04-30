@@ -34,6 +34,7 @@
     rgba(255, 183, 3, 0.08) 42%,
     transparent 68%
   );
+  animation: drift 18s ease-in-out infinite alternate;
 }
 
 .main::after {
@@ -47,8 +48,19 @@
     rgba(0, 136, 150, 0.06) 48%,
     transparent 68%
   );
+  animation: drift 22s ease-in-out infinite alternate-reverse;
 }
 
+@keyframes drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(2%, 3%) scale(1.05);
+  }
+}
+
+/* Animated gradient frame */
 .shell {
   position: relative;
   z-index: 1;
@@ -66,11 +78,21 @@
     var(--teal-deep) 100%
   );
   background-size: 220% 220%;
-  background-position: 42% 48%;
+  animation: frameFlow 7s ease-in-out infinite;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.45) inset,
     0 28px 56px -18px rgba(0, 58, 65, 0.28),
     0 0 100px -30px rgba(255, 183, 3, 0.18);
+}
+
+@keyframes frameFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 .box {
@@ -113,24 +135,47 @@
   pointer-events: none;
 }
 
-.logoEnter {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin: 0 auto 0.15rem;
+.inner > * {
+  animation: rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.inner > *:nth-child(1) {
+  animation-delay: 0.04s;
+}
+.inner > *:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.inner > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.inner > *:nth-child(4) {
+  animation-delay: 0.22s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .logoWrap {
   display: flex;
   justify-content: center;
   width: 100%;
-  filter: drop-shadow(0 10px 28px rgba(0, 77, 85, 0.12));
+  margin: 0 auto 0.2rem;
+  transform: scale(0.56);
+  transform-origin: center top;
+  filter: drop-shadow(0 12px 36px rgba(0, 77, 85, 0.14));
 }
 
 .logoWordmark {
-  line-height: 1.06;
-  font-size: clamp(1.85rem, 5.5vw, 2.45rem) !important;
-  letter-spacing: -0.045em !important;
+  /* Composed after SmartPriceLogo’s brand styles; keeps motion from logo component */
+  line-height: 1;
 }
 
 .header {
@@ -467,6 +512,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .main::before,
+  .main::after {
+    animation: none;
+  }
+
+  .shell {
+    animation: none;
+    background-position: 40% 50%;
+  }
+
+  .inner > * {
+    animation: none;
+  }
+
   .submit:hover {
     transform: none;
   }
