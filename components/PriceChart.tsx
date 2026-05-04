@@ -23,24 +23,35 @@ function formatPrice(value: ValueType | undefined): string {
   return `$${value?.toString() ?? "unknown"}`;
 }
 
-export default function PriceChart({history}: { history: ProductPriceEntry[] }) {
+export default function PriceChart({
+  history,
+}: {
+  history: ProductPriceEntry[];
+}) {
   const formatted = history.map((d) => ({
     ...d,
     timestamp: new Date(d.created_at).getTime(), // normalize to ms
   }));
 
+  const stroke = "#006d77";
+
   return (
-    <div style={{minHeight: '100px', minWidth: '100px'}}>
-      <h2>Price History</h2>
-      <ResponsiveContainer width="30%" height="100%" minHeight={200} minWidth={200}>
-        <AreaChart data={formatted} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
+    <div style={{ width: "100%", height: 260, minHeight: 200 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart
+          data={formatted}
+          margin={{ top: 4, right: 12, left: 0, bottom: 0 }}
+        >
           <defs>
             <linearGradient id="priceGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+              <stop offset="5%" stopColor={stroke} stopOpacity={0.35} />
+              <stop offset="95%" stopColor={stroke} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke="rgba(0, 109, 119, 0.12)"
+          />
           <XAxis
             dataKey="timestamp"
             tickFormatter={formatDate}
@@ -55,17 +66,20 @@ export default function PriceChart({history}: { history: ProductPriceEntry[] }) 
             width={60}
           />
           <Tooltip
-            formatter={(value: ValueType | undefined) => [formatPrice(value), "Price"]}
+            formatter={(value: ValueType | undefined) => [
+              formatPrice(value),
+              "Price",
+            ]}
             labelFormatter={(label) => formatDate(label)}
           />
           <Area
             type="monotone"
             dataKey="price"
-            stroke="#6366f1"
+            stroke={stroke}
             strokeWidth={2}
             fill="url(#priceGradient)"
             dot={false}
-            activeDot={{ r: 4 }}
+            activeDot={{ r: 4, fill: "#ffb703", stroke: stroke }}
           />
         </AreaChart>
       </ResponsiveContainer>
