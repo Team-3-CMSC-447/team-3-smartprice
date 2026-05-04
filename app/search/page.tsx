@@ -9,7 +9,7 @@ import Loading from "./loading";
 import styles from "./page.module.css";
 
 // Represents a single product from the API
-function Product(product: ProductAndLatestPrice) {
+export function Product(product: ProductAndLatestPrice) {
   return (
     <article className={styles.card}>
       <Link href={`/product/${product.id}`} className={styles.imageLink}>
