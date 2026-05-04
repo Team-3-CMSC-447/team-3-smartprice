@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import Loading from "./loading";
 import styles from "./page.module.css";
 
-/** Query string on product URLs so “back to search” can restore results. */
+//Add query string on product URLs so when clicking on back to search arrow, it will show products searched before
 function buildSearchReturnQuery(p: {
   query: string;
   sortBy: string;
@@ -28,9 +28,7 @@ function buildSearchReturnQuery(p: {
 }
 
 // Represents a single product from the API
-function Product(
-  props: ProductAndLatestPrice & { searchReturnQuery: string },
-) {
+function Product(props: ProductAndLatestPrice & { searchReturnQuery: string }) {
   const { searchReturnQuery, ...product } = props;
   const productHref =
     searchReturnQuery.length > 0
