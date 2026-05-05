@@ -1,28 +1,30 @@
 import { db } from "../database";
+import { getProductAndPriceById } from "./products";
 
-/**
- * A representation of a single item in a cart.
- */
 export interface CartItem {
   id: number,
   product_id: number,
   created_at: string
 }
 
-/**
- * A representation of a cart, essentially an array of CartItems belonging to a user.
- */
-export interface Cart {
-  user_id: number,
-  items: CartItem[] // can be empty
+export interface CartItemWithDetails extends CartItem {
+  product_name: string | null,
+  product_price: number | null,
+  product_thumbnail: string | null,
+  retailer: string | null,
+  product_link: string | null,
 }
 
-/**
- * Adds a product to a user's cart.
- * @param user_id The user ID
- * @param product_id The product ID to add
- * @returns The cart item's ID. Or null if failed.
- */
+export interface Cart {
+  user_id: number,
+  items: CartItem[]
+}
+
+export interface CartWithDetails {
+  user_id: number,
+  items: CartItemWithDetails[]
+}
+
 export function addItemToUserCart(user_id: number, product_id: number): number | null {
   const stmt = db.prepare(`INSERT INTO user_cart_items (user_id, product_id) VALUES (?, ?)`);
   const result = stmt.run(user_id, product_id);
@@ -30,32 +32,46 @@ export function addItemToUserCart(user_id: number, product_id: number): number |
   return result.lastInsertRowid as number;
 }
 
-/**
- * Returns the user's `Cart` containing all `CartItems`.
- * @param user_id The user ID.
- * @returns A `Cart` object containing the user's cart items, sorted newest -> oldest. Null only if request failed.
- */
 export function getUserCart(user_id: number): Cart | null {
   const stmt = db.prepare(`SELECT * FROM user_cart_items WHERE user_id = ? ORDER BY created_at DESC`);
   const rows = stmt.all(user_id);
-  // If query failed, return null
-  if(rows === null || rows === undefined) return null;
-  // Wrap result in a Cart object.
+  if (rows === null || rows === undefined) return null;
   return { user_id, items: rows as CartItem[] } as Cart;
 }
 
-/**
- * Deletes a single item from a user's cart, by ID.
- * @param id The cart item's ID.
- */
+export function getUserCartWithDetails(user_id: number): CartWithDetails | null {
+  const cart = getUserCart(user_id);
+  if (!cart) return null;
+  const items = cart.items.map((item) => {
+    const product = getProductAndPriceById(item.product_id);
+    return {
+      ...item,
+      product_name: product?.name ?? null,
+      product_price: product?.latest_price ?? null,
+      product_thumbnail: product?.thumbnail_url ?? null,
+      retailer: product?.retailer ?? null,
+      product_link: product?.product_link ?? null,
+    };
+  });
+  return { user_id, items };
+}
+
 export function deleteItemFromUserCart(id: number) {
   db.prepare(`DELETE FROM user_cart_items WHERE id = ?`).run(id);
 }
 
-/**
- * Deletes the user's entire cart.
- * @param user_id The user's ID.
- */
+export function isCartItemOwner(cartItemId: number, user_id: number): boolean {
+  const stmt = db.prepare(`SELECT 1 FROM user_cart_items WHERE id = ? AND user_id = ?`);
+  const row = stmt.get(cartItemId, user_id);
+  return row !== null && row !== undefined;
+}
+
+export function getCartItemCount(user_id: number): number {
+  const stmt = db.prepare(`SELECT COUNT(*) AS count FROM user_cart_items WHERE user_id = ?`);
+  const row = stmt.get(user_id) as { count: number };
+  return row?.count ?? 0;
+}
+
 export function clearCart(user_id: number) {
   db.prepare(`DELETE FROM user_cart_items WHERE user_id = ?`).run(user_id);
 }
