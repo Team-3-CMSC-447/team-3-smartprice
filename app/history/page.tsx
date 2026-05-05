@@ -1,4 +1,4 @@
-import { ProductWithLatestPrice, getRecentViewedProducts } from "@/libs/database/dao/productViewedHistory";
+import { ProductWithLatestPrice, getRecentViewedProducts, deleteItemFromUserHistory} from "@/libs/database/dao/productViewedHistory";
 import { ProductAndLatestPrice } from "@/libs/api/search";
 import { SessionData, sessionOptions } from "@/libs/auth/session";
 import { getIronSession } from "iron-session"
@@ -8,12 +8,13 @@ import { Suspense } from "react";
 import Loading from "./loading";
 import styles from "./page.module.css";
 import { addItemToUserCart } from "@/libs/database/dao/carts";
+import { refresh } from "next/cache";
 
 // Prevent pre-rendering (was getting an error)
 export const dynamic = 'force-dynamic';
 
 // Represents a single product from the API
-function Product(product: ProductAndLatestPrice) {
+function Product(product: ProductWithLatestPrice) {
   return (
     <article className={styles.card}>
       <Link href={`/product/${product.id}`} className={styles.imageLink}>
@@ -64,6 +65,19 @@ function Product(product: ProductAndLatestPrice) {
             }}
           >
             Add to Cart
+          </button>
+        </div>
+        <div className={styles.cardActions}>
+          <button
+            type="button"
+            className={`cartUiBtn ${styles.cardBtn}`}
+            onClick={async () => {
+              "use server";
+              deleteItemFromUserHistory(product.view_id);
+              refresh();
+            }}
+          >
+            Remove Item
           </button>
         </div>
       </div>
