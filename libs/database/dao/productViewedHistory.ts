@@ -15,8 +15,8 @@ export interface ProductWithLatestPrice extends Product {
   viewed_at: string;
 }
 
-// Limit to 10 most recent views per user
-const VIEW_LIMIT = 10;
+// Limit to 30 most recent views per user
+const VIEW_LIMIT = 30;
 
 /*
  * Records that a user viewed a product
