@@ -1,18 +1,44 @@
 import { ProductAndLatestPrice } from "@/libs/api/search";
-import { addItemToUserCart } from "@/libs/database/dao/carts";
-import Link from "next/link";
 import { SessionData, sessionOptions } from "@/libs/auth/session";
+import { addItemToUserCart } from "@/libs/database/dao/carts";
 import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import Link from "next/link";
 import { Suspense } from "react";
 import Loading from "./loading";
 import styles from "./page.module.css";
 
+//Add query string on product URLs so when clicking on back to search arrow, it will show products searched before
+function buildSearchReturnQuery(p: {
+  query: string;
+  sortBy: string;
+  minPrice: string;
+  maxPrice: string;
+  minRating: string;
+  maxRating: string;
+}): string {
+  return new URLSearchParams({
+    query: p.query,
+    sortBy: p.sortBy,
+    minPrice: p.minPrice,
+    maxPrice: p.maxPrice,
+    minRating: p.minRating,
+    maxRating: p.maxRating,
+  }).toString();
+}
+
 // Represents a single product from the API
-function Product(product: ProductAndLatestPrice) {
+function Product(props: ProductAndLatestPrice & { searchReturnQuery: string }) {
+  const { searchReturnQuery, ...product } = props;
+  const productHref =
+    searchReturnQuery.length > 0
+      ? `/product/${product.id}?${searchReturnQuery}`
+      : `/product/${product.id}`;
+
   return (
     <article className={styles.card}>
-      <Link href={`/product/${product.id}`} className={styles.imageLink}>
+      <Link href={productHref} className={styles.imageLink}>
         <img
           src={product.thumbnail_url}
           alt={product.name}
@@ -50,13 +76,10 @@ function Product(product: ProductAndLatestPrice) {
                 sessionOptions,
               );
               const userId = session.user?.id;
+              if (!userId) return;
 
-              if (!userId) {
-                console.log("Not logged in");
-                return;
-              }
               addItemToUserCart(userId, product.id);
-              console.log("Added successfully");
+              revalidatePath("/", "layout");
             }}
           >
             Add to Cart
@@ -208,7 +231,17 @@ export default async function SearchPage({
             <ul className={styles.grid}>
               {items.map((item) => (
                 <li key={item.id}>
-                  <Product {...item} />
+                  <Product
+                    {...item}
+                    searchReturnQuery={buildSearchReturnQuery({
+                      query,
+                      sortBy: filter,
+                      minPrice,
+                      maxPrice,
+                      minRating,
+                      maxRating,
+                    })}
+                  />
                 </li>
               ))}
             </ul>

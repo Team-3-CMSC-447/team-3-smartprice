@@ -87,6 +87,31 @@ a.navBtn {
   transform: translateY(0);
 }
 
+a.navCartLink {
+  gap: 0.45rem;
+}
+
+.navCartBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.38rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--teal-deep);
+  background: linear-gradient(
+    155deg,
+    var(--gold-dark),
+    var(--gold) 50%,
+    var(--gold-light)
+  );
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgba(0, 58, 65, 0.25);
+}
+
 .navWelcome {
   margin: 0;
   padding-right: 0.25rem;

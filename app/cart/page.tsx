@@ -1,98 +1,145 @@
 import { ProductAndLatestPrice } from "@/libs/api/search";
 import { SessionData, sessionOptions } from "@/libs/auth/session";
-import { Cart, CartItem, getUserCart, clearCart, deleteItemFromUserCart } from "@/libs/database/dao/carts";
+import {
+  Cart,
+  CartItem,
+  getUserCart,
+  clearCart,
+  deleteItemFromUserCart,
+} from "@/libs/database/dao/carts";
 import { getProductAndPriceById } from "@/libs/database/dao/products";
 import { getUserById, User } from "@/libs/database/dao/users";
 import { getIronSession } from "iron-session";
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import styles from "./page.module.css";
 
-function CartItemComp(cartItem: CartItem) {
-    const product: ProductAndLatestPrice | null = getProductAndPriceById(cartItem.product_id);
-    if (product == null) {
-        return <div>Product is not stored in database</div>
-    }
-    return <div>
-        <Link href={`/product/${product.id}`}>
-            <img src={product.thumbnail_url} alt={product.name} width={200} />
-        </Link>
-        <div>Name: {product.name}</div>
-        <div>Price: ${product.latest_price}</div>
-        <div>Rating: {product.review_score ?? 0} from {product.reviews ?? 0} reviews</div>
-        <div>Seller: {product.retailer}</div>
-        <div>Link: <a href={product.product_link}>View From Original Website</a></div>
-        <div><button onClick={async () => {
-            "use server"
-            deleteItemFromUserCart(cartItem.id)
-            refresh()
-        }}>Remove Item</button></div>
+function CartItemRow(cartItem: CartItem) {
+  const product: ProductAndLatestPrice | null = getProductAndPriceById(
+    cartItem.product_id,
+  );
+  if (product == null) {
+    return (
+      <div className={styles.missing}>Product is not stored in database</div>
+    );
+  }
+  return (
+    <div className={styles.itemCard}>
+      <Link href={`/product/${product.id}`} className={styles.imageLink}>
+        <img
+          src={product.thumbnail_url}
+          alt={product.name}
+          className={styles.thumb}
+          width={200}
+          height={200}
+        />
+      </Link>
+      <div className={styles.cardBody}>
+        <h2 className={styles.productTitle}>{product.name}</h2>
+        <p className={`${styles.meta} ${styles.price}`}>
+          ${product.latest_price}
+        </p>
+        <p className={styles.meta}>
+          Rating: {product.review_score ?? 0} · {product.reviews ?? 0} reviews
+        </p>
+        <p className={styles.retailer}>{product.retailer}</p>
+        <a
+          href={product.product_link}
+          className={styles.external}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View on retailer site
+        </a>
+      </div>
+      <div className={styles.itemActions}>
+        <button
+          type="button"
+          className="cartUiBtn"
+          onClick={async () => {
+            "use server";
+            deleteItemFromUserCart(cartItem.id);
+            revalidatePath("/", "layout");
+          }}
+        >
+          Remove
+        </button>
+      </div>
     </div>
+  );
 }
 
 export default async function Page() {
-    // Check if the user is currently logged in.
-    const session = await getIronSession<SessionData>(
-        await cookies(),
-        sessionOptions,
-    );
-    const userId = session.user?.id;
-    let user: User | null = userId ? getUserById(userId) : null;
-    // If not logged in, redirect to homepage
-    if(!user) {
-        redirect('/');
-    }
+  // Check if the user is currently logged in.
+  const session = await getIronSession<SessionData>(
+    await cookies(),
+    sessionOptions,
+  );
+  const userId = session.user?.id;
+  const user: User | null = userId ? getUserById(userId) : null;
+  // If not logged in, redirect to homepage
+  if (!user) {
+    redirect("/");
+  }
 
-    const cart: Cart | null = getUserCart(user?.id as number);
-    const isCartEmpty = !cart || cart.items.length < 1;
+  const cart: Cart | null = getUserCart(user.id);
+  const isCartEmpty = !cart || cart.items.length < 1;
 
-    return (
-        <div style={{
-            width: '100%',
-            textAlign: 'center'
-        }}>
-            <h1 style={{lineHeight: '0'}}>Your Cart</h1>
-            {/* Conditionally render the cart UI container if cart contains at least 1 item */}
-            {
-                !isCartEmpty && (
-                    <div style={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '1rem',
-                        marginBottom: '1rem'
-                    }}>
-                        <button className='cartUiBtn' onClick={async () => {
-                            "use server"
-                            clearCart(user?.id as number)
-                            refresh()
-                        }}
-                            style={{ height: "40px", width: "80px" }}
-                        >
-                            Clear Cart
-                        </button>
+  return (
+    <div className={styles.main}>
+      <div className={styles.inner}>
+        <header style={{ textAlign: "center", width: "100%" }}>
+          <h1 className={styles.pageTitle}>
+            Your <span className={styles.titleAccent}>cart</span>
+          </h1>
+          <div className={styles.divider} aria-hidden />
+        </header>
 
-                        <Link href='/checkout'>
-                            <button className='cartUiBtn' style={{ height: "40px", width: "80px" }} >Checkout</button>
-                        </Link>
-                    </div>
-                )
-            }
-            
+        {!isCartEmpty ? (
+          <div className={styles.actionBar}>
+            <button
+              type="button"
+              className="cartUiBtn"
+              onClick={async () => {
+                "use server";
+                clearCart(user.id);
+                revalidatePath("/", "layout");
+              }}
+            >
+              Clear cart
+            </button>
+            <Link
+              href="/checkout"
+              className={`cartUiBtn ${styles.checkoutLink}`}
+            >
+              Checkout
+            </Link>
+          </div>
+        ) : null}
 
-            <div>
-                {!isCartEmpty ? cart.items.map(item => (
-                    <div key={item.id} style={{
-                        marginBottom: "1rem",
-                    }}>
-                        <CartItemComp {...item} />
-                    </div>
-                )):
-                    <h2>Your Cart Is Empty</h2>
-                }
-            </div>
-        </div>
-    )
+        {!isCartEmpty ? (
+          <ul className={styles.items}>
+            {cart!.items.map((item) => (
+              <li key={item.id}>
+                <CartItemRow {...item} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className={styles.empty}>
+            <h2 className={styles.emptyTitle}>Your cart is empty</h2>
+            <p className={styles.emptyHint}>
+              Search for products on the{" "}
+              <Link href="/" className={styles.emptyLink}>
+                home page
+              </Link>{" "}
+              and add items from results.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
