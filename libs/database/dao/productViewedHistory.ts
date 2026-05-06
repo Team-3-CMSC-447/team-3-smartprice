@@ -13,10 +13,11 @@ export interface ProductView {
 export interface ProductWithLatestPrice extends Product {
   latest_price: number;
   viewed_at: string;
+  view_id: number;
 }
 
-// Limit to 10 most recent views per user
-const VIEW_LIMIT = 10;
+// Limit to 30 most recent views per user
+const VIEW_LIMIT = 30;
 
 /*
  * Records that a user viewed a product
@@ -50,6 +51,7 @@ export function getRecentViewedProducts(user_id: number): ProductWithLatestPrice
     SELECT 
       p.id,
       p.name,
+      v.id AS view_id,
       p.retailer,
       p.product_code,
       p.product_code_type,
@@ -77,4 +79,11 @@ export function getRecentViewedProducts(user_id: number): ProductWithLatestPrice
   `);
   
   return viewedProducts.all(user_id, VIEW_LIMIT) as ProductWithLatestPrice[];
+}
+
+/**
+ * Deletes a single item from a user's history, by ID.
+ */
+export function deleteItemFromUserHistory(view_id: number) {
+  db.prepare(`DELETE FROM user_product_views WHERE id = ?`).run(view_id);
 }
