@@ -6,7 +6,7 @@ import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 
 function CheckoutEntry({ product_id, cart_item_id }: { product_id: number, cart_item_id: number }){
     const product = getProductAndPriceById(product_id);
@@ -20,7 +20,7 @@ function CheckoutEntry({ product_id, cart_item_id }: { product_id: number, cart_
                     onClick={async () => {
                         "use server"
                         deleteItemFromUserCart(cart_item_id)
-                        refresh()
+                        revalidatePath("/", "layout")
                 }}>
                     ✔️Confirm purchase
                 </button>
