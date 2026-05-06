@@ -5,7 +5,9 @@ import {
   ProductPriceEntry,
 } from "@/libs/database/dao/products";
 import Link from "next/link";
+import { revalidatePath } from "next/cache";
 import { SessionData, sessionOptions } from "@/libs/auth/session";
+import { addItemToUserCart } from "@/libs/database/dao/carts";
 import { addProductView } from "@/libs/database/dao/productViewedHistory";
 import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
@@ -131,7 +133,23 @@ export default async function Page({
                   View on retailer site →
                 </a>
                 <div className={styles.actions}>
-                  <button type="button" className="cartUiBtn">
+                  <button
+                    type="button"
+                    className="cartUiBtn"
+                    onClick={async () => {
+                      "use server";
+
+                      const session = await getIronSession<SessionData>(
+                        await cookies(),
+                        sessionOptions,
+                      );
+                      const uid = session.user?.id;
+                      if (!uid) return;
+
+                      addItemToUserCart(uid, product.id);
+                      revalidatePath("/", "layout");
+                    }}
+                  >
                     Add to Cart
                   </button>
                 </div>
