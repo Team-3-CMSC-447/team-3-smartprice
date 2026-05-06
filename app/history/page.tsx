@@ -1,17 +1,32 @@
-import { ProductWithLatestPrice, getRecentViewedProducts, deleteItemFromUserHistory} from "@/libs/database/dao/productViewedHistory";
-import { ProductAndLatestPrice } from "@/libs/api/search";
+import {
+  ProductWithLatestPrice,
+  getRecentViewedProducts,
+  deleteItemFromUserHistory,
+} from "@/libs/database/dao/productViewedHistory";
 import { SessionData, sessionOptions } from "@/libs/auth/session";
-import { getIronSession } from "iron-session"
-import Link from "next/link"
+import { getIronSession } from "iron-session";
+import Link from "next/link";
 import { cookies } from "next/headers";
-import { Suspense } from "react";
-import Loading from "./loading";
+import { revalidatePath, refresh } from "next/cache";
 import styles from "./page.module.css";
 import { addItemToUserCart } from "@/libs/database/dao/carts";
-import { refresh } from "next/cache";
 
 // Prevent pre-rendering (was getting an error)
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+async function addHistoryItemToCart(productId: number, _formData: FormData) {
+  "use server";
+
+  const session = await getIronSession<SessionData>(
+    await cookies(),
+    sessionOptions,
+  );
+  const userId = session.user?.id;
+  if (!userId) return;
+
+  addItemToUserCart(userId, productId);
+  revalidatePath("/", "layout");
+}
 
 // Represents a single product from the API
 function Product(product: ProductWithLatestPrice) {
@@ -43,30 +58,14 @@ function Product(product: ProductWithLatestPrice) {
         >
           View on retailer site
         </a>
-        <div className={styles.cardActions}>
-          <button
-            type="button"
-            className={`cartUiBtn ${styles.cardBtn}`}
-            onClick={async () => {
-              "use server";
-
-              const session = await getIronSession<SessionData>(
-                await cookies(),
-                sessionOptions,
-              );
-              const userId = session.user?.id;
-
-              if (!userId) {
-                console.log("Not logged in");
-                return;
-              }
-              addItemToUserCart(userId, product.id);
-              console.log("Added successfully");
-            }}
-          >
+        <form
+          action={addHistoryItemToCart.bind(null, product.id)}
+          className={styles.cardActions}
+        >
+          <button type="submit" className={`cartUiBtn ${styles.cardBtn}`}>
             Add to Cart
           </button>
-        </div>
+        </form>
         <div className={styles.cardActions}>
           <button
             type="button"
