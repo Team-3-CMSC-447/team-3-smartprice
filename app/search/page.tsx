@@ -1,9 +1,10 @@
 import { ProductAndLatestPrice } from "@/libs/api/search";
-import { addItemToUserCart } from "@/libs/database/dao/carts";
-import Link from "next/link";
 import { SessionData, sessionOptions } from "@/libs/auth/session";
+import { addItemToUserCart } from "@/libs/database/dao/carts";
 import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import Link from "next/link";
 import { Suspense } from "react";
 import Loading from "./loading";
 import styles from "./page.module.css";
@@ -75,13 +76,10 @@ function Product(props: ProductAndLatestPrice & { searchReturnQuery: string }) {
                 sessionOptions,
               );
               const userId = session.user?.id;
+              if (!userId) return;
 
-              if (!userId) {
-                console.log("Not logged in");
-                return;
-              }
               addItemToUserCart(userId, product.id);
-              console.log("Added successfully");
+              revalidatePath("/", "layout");
             }}
           >
             Add to Cart
