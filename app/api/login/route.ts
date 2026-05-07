@@ -1,7 +1,8 @@
 import { SessionData, sessionOptions } from "@/libs/auth/session";
 import { getUserByUsername, verifyUsernamePassword } from "@/libs/database/dao/users";
-import { getIronSession, IronSession } from "iron-session";
+import { getIronSession } from "iron-session";
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 
 /**
  * This API endpoint handles logging in with a username and password.
@@ -39,14 +40,13 @@ export async function POST(req: Request) {
     }
 
     // Create a session for the user
-    const res = NextResponse.json({ success: true });
-    const session = await getIronSession<SessionData>(req, res, sessionOptions);
+    const session = await getIronSession<SessionData>(await cookies(), sessionOptions);
     // Set the user ID
     session.user = {id: user.id};
     await session.save();
 
     // Then the returned session ID will be set as a cookie in the response.
-    return res;
+    return NextResponse.json({ success: true });
 
   } catch (err) {
     console.error(err);

@@ -6,8 +6,6 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { getUserById, User } from "@/libs/database/dao/users";
 import { LogoutButton } from "@/components/LogoutButton";
-import { ToastProvider } from "@/components/Toast";
-import CartBadge from "@/components/CartBadge";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,6 +28,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Check if the user is currently logged in.
   const session = await getIronSession<SessionData>(
     await cookies(),
     sessionOptions,
@@ -40,37 +39,40 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <ToastProvider>
-          <header className="appHeader">
-            <div className="navInner">
-              {
-                user ? (
-                  <>
-                    <p className="navWelcome">Welcome, {user.name}</p>
-                    <Link href="/history" className="navBtn">
-                      History
-                    </Link>
-                    <CartBadge />
-                    <LogoutButton />
-                  </>
-                ) : (
-                  <>
-                    <Link href="/login" className="navBtn">
-                      Log In
-                    </Link>
-                    <Link href="/register" className="navBtn">
-                      Register
-                    </Link>
-                  </>
-                )
-              }
+        <header className="appHeader">
+          <div className="navInner">
+          
+            {
+              // If logged in, then user exists so greet them and show user controls
+              user ? (
+                <>
+                  <p className="navWelcome">Welcome, {user.name}</p>
+                  <Link href="/history" className="navBtn">
+                    History
+                  </Link>
+                  <Link href="/cart" className="navBtn">
+                    Your Cart
+                  </Link>
+                  <LogoutButton />
+                </>
+              ) : (
+                // Else if not logged in, show login/register buttons
+                <>
+                  <Link href="/login" className="navBtn">
+                    Log In
+                  </Link>
+                  <Link href="/register" className="navBtn">
+                    Register
+                  </Link>
+                </>
+              )
+            }
               <Link href="/" className="navBtn">
-                Home
-              </Link>
-            </div>
-          </header>
-          {children}
-        </ToastProvider>
+              Home
+            </Link>
+          </div>
+        </header>
+        {children}
       </body>
     </html>
   );
