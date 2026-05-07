@@ -1,5 +1,8 @@
 import { createUser, getUserByUsername } from "@/libs/database/dao/users";
+import { SessionData, sessionOptions } from "@/libs/auth/session";
+import { getIronSession } from "iron-session";
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 
 /**
  * This API endpoint handles registering a new user.
@@ -40,6 +43,11 @@ export async function POST(req: Request) {
         {status: 500}
       );
     }
+
+    // Create a session for the newly registered user
+    const session = await getIronSession<SessionData>(await cookies(), sessionOptions);
+    session.user = { id: user.id };
+    await session.save();
 
     return NextResponse.json({
       id: user.id,

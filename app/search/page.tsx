@@ -1,23 +1,8 @@
 import { ProductAndLatestPrice } from "@/libs/api/search";
 import Link from "next/link";
-
-// Represents a single product from the API
-function Product(product: ProductAndLatestPrice) {
-    return (
-        <div>
-            <Link href={`/${product.id}`}>
-                <img src={product.thumbnail_url} alt={product.name} width={200} />
-            </Link>
-            <div>Name: {product.name}</div>
-            <div>Price: ${product.latest_price}</div>
-            <div>Rating: {product.review_score ?? 0} from {product.reviews ?? 0} reviews</div>
-            <div>Seller: {product.retailer}</div>
-            <div>Link: <a href={product.product_link}>View From Original Website</a></div>
-            <div>Position: {product.id}</div>
-            <button>Add to Cart</button>
-        </div>
-    );
-}
+import { Suspense } from "react";
+import Loading from "./loading";
+import Product from "@/components/Product";
 
 // Actually renders the page with results from the API
 export default async function SearchPage({ searchParams, }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
@@ -55,6 +40,7 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
     // HTML
     return (
         <div>
+            <Suspense fallback ={<Loading></Loading>}>
             <form method="get">
 
                 {/* Sort dropdown */}
@@ -73,9 +59,9 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
                 <label>
                     <div>
                         Filter by price:{" "}
-                        <input type="number" name="minPrice" placeholder="min" defaultValue={minPrice}/>
+                        <input type="number" name="minPrice" placeholder="min" defaultValue={minPrice} />
                         {" - "}
-                        <input type="number" name="maxPrice" placeholder="max" defaultValue={maxPrice}/>
+                        <input type="number" name="maxPrice" placeholder="max" defaultValue={maxPrice} />
                     </div>
                 </label>
 
@@ -83,12 +69,12 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
                 <label>
                     <div>
                         Filter by ratings:{" "}
-                        <input type="number" name="minRating" placeholder="min" defaultValue={minRating}/>
+                        <input type="number" name="minRating" placeholder="min" defaultValue={minRating} />
                         {" - "}
-                        <input type="number" name="maxRating" placeholder="max" defaultValue={maxRating}/>
+                        <input type="number" name="maxRating" placeholder="max" defaultValue={maxRating} />
                     </div>
                 </label>
-                
+
                 <div>
                     <button type="submit">Apply</button>
                 </div>
@@ -99,6 +85,7 @@ export default async function SearchPage({ searchParams, }: { searchParams: Prom
                     <Product {...item} />
                 </div>
             ))}
+            </Suspense>
         </div>
     );
 }

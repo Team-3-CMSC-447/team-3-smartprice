@@ -7,9 +7,9 @@ export const sessionOptions: SessionOptions = {
   cookieName: "smartprice_session",
   password: process.env.SESSION_SECRET!, // Must be 32+ chars
   cookieOptions: {
-    //secure: process.env.NODE_ENV === "production", // not sure if our final will be behind HTTPS so disabling for now
+    secure: process.env.NODE_ENV === "production",
     httpOnly: true,
-    sameSite: "strict",
+    sameSite: "lax",
     maxAge: 60 * 60 * 24 * 7, // 7 days
   },
 };

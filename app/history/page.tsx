@@ -1,4 +1,8 @@
-import { ProductWithLatestPrice } from "@/libs/database/dao/productViewedHistory";
+import { ProductWithLatestPrice, getRecentViewedProducts } from "@/libs/database/dao/productViewedHistory";
+import { SessionData, sessionOptions } from "@/libs/auth/session";
+import { getIronSession } from "iron-session"
+import Link from "next/link"
+import { cookies } from "next/headers";
 
 // Prevent pre-rendering (was getting an error)
 export const dynamic = 'force-dynamic';
@@ -7,37 +11,46 @@ export const dynamic = 'force-dynamic';
 function Product(product: ProductWithLatestPrice) {
   return (
     <div>
-      <img src={product.thumbnail_url} alt={product.name} width={200} />
+      <Link href={`/product/${product.id}`}>
+        <img src={product.thumbnail_url} alt={product.name} width={200} />
+      </Link>
       <div>Name: {product.name}</div>
       <div>Price: ${product.latest_price}</div>
       <div>Rating: {product.review_score ?? 0} from {product.reviews ?? 0} reviews</div>
       <div>Seller: {product.retailer}</div>
       <div>Link: <a href={product.product_link}>View</a></div>
       <div>Viewed: {new Date(product.viewed_at).toLocaleString()}</div>
+      <button>Add to Cart</button>
     </div>
   );
 }
 
 // Page to display user's viewed product history
 export default async function HistoryPage() {
-  // TODO: Get user_id from session/authentication, currently using 1 as placeholder
-  const user_id = 1;
+  // Get user's ID from session
+  const session = await getIronSession<SessionData> (
+    await cookies(),
+    sessionOptions,
+  );
+  const userId = session.user?.id;
 
-  // Get history from API with user ID
-  const res = await fetch(`http://localhost:3000/api/history?user_id=${user_id}`);
-  let products: ProductWithLatestPrice[] = [];
-
-  // Check that output from API is valid
-  try {
-    const json = await res.json();
-    if (Array.isArray(json)) products = json;
-  } catch (err) {
-    console.error("Error getting history:", err);
+  // If ID is not valid then tell user to log in
+  if (!userId) {
+    return (
+      <div>
+        <h1>Recently Viewed Products</h1>
+        <p>Please <Link href="/login">log in</Link> to view your history.</p>
+      </div>
+    );
   }
-  // Display history products or message if no products exist in history
+
+  // Get products in user's history
+  const products: ProductWithLatestPrice[] = getRecentViewedProducts(userId);
+
+  // Display products
   return (
     <div>
-      <h1>Your Recently Viewed Products</h1>
+      <h1>Recently Viewed Products</h1>
       {products.length === 0 ? (
         <p>No products viewed yet.</p>
       ) : (

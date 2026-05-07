@@ -5,6 +5,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getUserById, User } from "@/libs/database/dao/users";
+import { LogoutButton } from "@/components/LogoutButton";
+import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,47 +28,50 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-
   // Check if the user is currently logged in.
-  const session = await getIronSession<SessionData>(await cookies(), sessionOptions);
+  const session = await getIronSession<SessionData>(
+    await cookies(),
+    sessionOptions,
+  );
   const userId = session.user?.id;
   let user: User | null = userId ? getUserById(userId) : null;
 
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-         <div style={{ backgroundColor: "aquamarine", display: "flex",justifyContent: "right"}}>
-                {
-                  // If logged in, then user exists so greet them and show user controls
-                  user ? 
-                  (
-                    <>
-                      <p style={{ paddingRight: '10px'}}>
-                        Welcome, {user.name}
-                      </p>
-                      <Link href="/history">
-                        <button style={{ height: "40px", width: "80px" }}>History</button>
-                      </Link>
-                      <Link href="/logout">
-                        <button style={{ height: "40px", width: "80px" }}>Log Out</button>
-                      </Link>
-                    </>
-                  )
-                  // Else if not logged in, show login/register buttons
-                  :(
-                    <>
-                      <Link href="/login">
-                        <button style={{ height: "40px", width: "80px" }}>Log In</button>
-                      </Link>
-                      <Link href="/register">
-                        <button style={{ height: "40px", width: "80px" }}>Register</button>
-                      </Link>
-                    </>
-                  )
-                }
-
-        
-              </div>
+        <header className="appHeader">
+          <div className="navInner">
+          
+            {
+              // If logged in, then user exists so greet them and show user controls
+              user ? (
+                <>
+                  <p className="navWelcome">Welcome, {user.name}</p>
+                  <Link href="/history" className="navBtn">
+                    History
+                  </Link>
+                  <Link href="/cart" className="navBtn">
+                    Your Cart
+                  </Link>
+                  <LogoutButton />
+                </>
+              ) : (
+                // Else if not logged in, show login/register buttons
+                <>
+                  <Link href="/login" className="navBtn">
+                    Log In
+                  </Link>
+                  <Link href="/register" className="navBtn">
+                    Register
+                  </Link>
+                </>
+              )
+            }
+              <Link href="/" className="navBtn">
+              Home
+            </Link>
+          </div>
+        </header>
         {children}
       </body>
     </html>
