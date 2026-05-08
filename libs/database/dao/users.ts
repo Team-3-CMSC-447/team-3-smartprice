@@ -38,6 +38,29 @@ export function createUser(email: string, username: string, password: string, na
   return getUserById(result.lastInsertRowid as number);
 }
 
+/**
+ * Creates a new user account via OAuth (no password).
+ * Username is derived from the email address.
+ * @returns The user object, if successful.
+ */
+export function createOAuthUser(email: string, name: string, provider: string, oauthId: string): User | null {
+  const username = email;
+  const stmt = db.prepare(
+    `INSERT INTO users (email, username, name, oauth_provider, oauth_id) VALUES (?, ?, ?, ?, ?)`
+  );
+  const result = stmt.run(email, username, name, provider, oauthId);
+  if(!result) return null;
+  return getUserById(result.lastInsertRowid as number);
+}
+
+/** Gets a user by their OAuth provider and ID. */
+export function getUserByOAuthId(provider: string, oauthId: string): User | null {
+  const stmt = db.prepare(`SELECT * FROM users WHERE oauth_provider = ? AND oauth_id = ?`);
+  const result = stmt.get(provider, oauthId);
+  if(!result) return null;
+  return result as User;
+}
+
 /** Gets a user by their username. */
 export function getUserByUsername(username: string): User | null {
   const stmt = db.prepare(`SELECT * FROM users WHERE username = ?`);
@@ -53,8 +76,9 @@ export function getUserByUsername(username: string): User | null {
  */
 export function verifyUsernamePassword(username: string, plainPassword: string): boolean {
   const stmt = db.prepare(`SELECT * FROM users WHERE username = ?`);
-  let savedHash = (stmt.get(username) as any).password_hash;
-  return bcrypt.compareSync(plainPassword, savedHash);
+  const row = stmt.get(username) as any;
+  if (!row || !row.password_hash) return false;
+  return bcrypt.compareSync(plainPassword, row.password_hash);
 }
 
 /** Gets a user by their user ID */

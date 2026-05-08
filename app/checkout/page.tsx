@@ -1,9 +1,8 @@
-import { SessionData, sessionOptions } from "@/libs/auth/session";
 import { Cart, deleteItemFromUserCart, getUserCart } from "@/libs/database/dao/carts";
 import { getProductAndPriceById } from "@/libs/database/dao/products";
 import { getUserById, User } from "@/libs/database/dao/users";
-import { getIronSession } from "iron-session";
-import { cookies } from "next/headers";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/libs/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -57,11 +56,8 @@ function CheckoutEntry({
 
 export default async function Page() {
     // Check if the user is currently logged in.
-    const session = await getIronSession<SessionData>(
-        await cookies(),
-        sessionOptions,
-    );
-    const userId = session.user?.id;
+    const session = await getServerSession(authOptions);
+    const userId = session?.user?.id ? Number(session.user.id) : null;
     const user: User | null = userId ? getUserById(userId) : null;
     // If not logged in, redirect to homepage
     if(!user) {

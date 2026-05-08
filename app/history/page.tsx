@@ -3,10 +3,9 @@ import {
   getRecentViewedProducts,
   deleteItemFromUserHistory,
 } from "@/libs/database/dao/productViewedHistory";
-import { SessionData, sessionOptions } from "@/libs/auth/session";
-import { getIronSession } from "iron-session";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/libs/auth";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { revalidatePath, refresh } from "next/cache";
 import styles from "./page.module.css";
 import { addItemToUserCart } from "@/libs/database/dao/carts";
@@ -17,11 +16,8 @@ export const dynamic = "force-dynamic";
 async function addHistoryItemToCart(productId: number, _formData: FormData) {
   "use server";
 
-  const session = await getIronSession<SessionData>(
-    await cookies(),
-    sessionOptions,
-  );
-  const userId = session.user?.id;
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id ? Number(session.user.id) : null;
   if (!userId) return;
 
   addItemToUserCart(userId, productId);
@@ -87,11 +83,8 @@ function Product(product: ProductWithLatestPrice) {
 // Page to display user's viewed product history
 export default async function HistoryPage() {
   // Get user's ID from session
-  const session = await getIronSession<SessionData> (
-    await cookies(),
-    sessionOptions,
-  );
-  const userId = session.user?.id;
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id ? Number(session.user.id) : null;
 
   // If ID is not valid then tell user to log in
   if (!userId) {

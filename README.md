@@ -32,6 +32,24 @@ Run `npm install --save-dev ts-jest @types/jest jest-environment-jsdom` to make 
 Run `npx jest searchHistory` to run the unit tests.
 
 
+## Google OAuth
+
+### Setup
+1. Go to [Google Cloud Console](https://console.cloud.google.com), create a project, and enable the **Google+ API**.
+2. Go to **Credentials** → **Create Credentials** → **OAuth client ID** (Web application).
+3. Add `http://localhost:3000` to **Authorized JavaScript origins**.
+4. Add `http://localhost:3000/api/auth/callback/google` to **Authorized redirect URIs**.
+5. Copy the **Client ID** and **Client Secret** into `.env.local`:
+
+```
+GOOGLE_CLIENT_ID=your-client-id
+GOOGLE_CLIENT_SECRET=your-client-secret
+```
+
+> ⚠ **OAuth will not work until the callback URL is registered in Google Cloud Console.**  
+> For production, update `NEXTAUTH_URL` in `.env.local` and add the production URL to the authorized origins/redirects.
+
+
 ## Technology
 
 ### App Router

@@ -1,7 +1,7 @@
 import { getRecentViewedProducts, addProductView } from "@/libs/database/dao/productViewedHistory";
 import { NextResponse } from "next/server";
-import { getIronSession } from "iron-session";
-import { SessionData, sessionOptions } from "@/libs/auth/session";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/libs/auth";
 
 /**
  * This API endpoint handles getting viewed product history as JSON array
@@ -10,9 +10,8 @@ import { SessionData, sessionOptions } from "@/libs/auth/session";
 export async function GET(req: Request) {
   try {
     // Get user's ID
-    const res = NextResponse.json({});
-    const session = await getIronSession<SessionData>(req, res, sessionOptions);
-    const userId = session.user?.id;
+    const session = await getServerSession(authOptions);
+    const userId = session?.user?.id ? Number(session.user.id) : null;
 
     // If user's ID is invalid then return error
     if (!userId) {
@@ -41,9 +40,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     // Get user's ID
-    const res = NextResponse.json({});
-    const session = await getIronSession<SessionData>(req, res, sessionOptions);
-    const userId = session.user?.id;
+    const session = await getServerSession(authOptions);
+    const userId = session?.user?.id ? Number(session.user.id) : null;
     
     // If user's ID is invalid then return error
     if (!userId) {
