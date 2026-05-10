@@ -1,3 +1,7 @@
+import {
+  AddToCartButton,
+  type AddToCartActionResult,
+} from "@/app/search/loading";
 import PriceChart from "@/components/PriceChart";
 import {
   getCompleteProductPriceHistory,
@@ -21,6 +25,30 @@ const SEARCH_RETURN_KEYS = [
   "minRating",
   "maxRating",
 ] as const;
+
+async function addToCartFromProductPage(
+  productId: number,
+): Promise<AddToCartActionResult> {
+  "use server";
+
+  const session = await getIronSession<SessionData>(
+    await cookies(),
+    sessionOptions,
+  );
+  const uid = session.user?.id;
+  if (!uid) {
+    return { ok: false, loginRequired: true };
+  }
+
+  const outcome = addItemToUserCart(uid, productId);
+  if (!outcome) {
+    return { ok: true, alreadyInCart: false };
+  }
+  if (!outcome.alreadyInCart) {
+    revalidatePath("/", "layout");
+  }
+  return { ok: true, alreadyInCart: outcome.alreadyInCart };
+}
 
 function backToSearchHref(
   sp: Record<string, string | string[] | undefined>,
@@ -132,27 +160,11 @@ export default async function Page({
                 >
                   View on retailer site →
                 </a>
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    className="cartUiBtn"
-                    onClick={async () => {
-                      "use server";
-
-                      const session = await getIronSession<SessionData>(
-                        await cookies(),
-                        sessionOptions,
-                      );
-                      const uid = session.user?.id;
-                      if (!uid) return;
-
-                      addItemToUserCart(uid, product.id);
-                      revalidatePath("/", "layout");
-                    }}
-                  >
-                    Add to Cart
-                  </button>
-                </div>
+                <AddToCartButton
+                  addAction={addToCartFromProductPage.bind(null, product.id)}
+                  wrapperClassName={styles.actions}
+                  buttonClassName="cartUiBtn"
+                />
               </div>
             </div>
           </div>
