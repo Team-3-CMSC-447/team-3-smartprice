@@ -6,8 +6,31 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
-import Loading from "./loading";
+import Loading, { SearchAddToCartButton } from "./loading";
 import styles from "./page.module.css";
+
+export type AddToCartSearchResult =
+  | { ok: true }
+  | { ok: false; loginRequired: true };
+
+export async function addToCartFromSearch(
+  productId: number,
+): Promise<AddToCartSearchResult> {
+  "use server";
+
+  const session = await getIronSession<SessionData>(
+    await cookies(),
+    sessionOptions,
+  );
+  const userId = session.user?.id;
+  if (!userId) {
+    return { ok: false, loginRequired: true };
+  }
+
+  addItemToUserCart(userId, productId);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
 
 //Add query string on product URLs so when clicking on back to search arrow, it will show products searched before
 function buildSearchReturnQuery(p: {
@@ -65,25 +88,11 @@ function Product(props: ProductAndLatestPrice & { searchReturnQuery: string }) {
           View on retailer site
         </a>
         <div className={styles.cardActions}>
-          <button
-            type="button"
-            className={`cartUiBtn ${styles.cardBtn}`}
-            onClick={async () => {
-              "use server";
-
-              const session = await getIronSession<SessionData>(
-                await cookies(),
-                sessionOptions,
-              );
-              const userId = session.user?.id;
-              if (!userId) return;
-
-              addItemToUserCart(userId, product.id);
-              revalidatePath("/", "layout");
-            }}
-          >
-            Add to Cart
-          </button>
+          <SearchAddToCartButton
+            addAction={addToCartFromSearch.bind(null, product.id)}
+            wrapperClassName={styles.cartActionCol}
+            buttonClassName={`cartUiBtn ${styles.cardBtn}`}
+          />
         </div>
       </div>
     </article>
