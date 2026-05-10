@@ -394,7 +394,7 @@
   width: 100%;
 }
 
-.cartLoginDialog {
+.addToCartDialog {
   margin: auto;
   padding: 0;
   max-width: calc(100vw - 2rem);
@@ -405,13 +405,13 @@
   box-shadow: none;
 }
 
-.cartLoginDialog::backdrop {
+.addToCartDialog::backdrop {
   background: rgba(0, 58, 65, 0.45);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
 
-.cartLoginDialogPanel {
+.addToCartDialogPanel {
   padding: 1.35rem 1.4rem 1.15rem;
   border-radius: 1.05rem;
   background: linear-gradient(
@@ -425,7 +425,7 @@
     0 0 0 1px rgba(0, 109, 119, 0.08);
 }
 
-.cartLoginDialogMessage {
+.addToCartDialogMessage {
   margin: 0 0 1.1rem;
   font-size: 0.95rem;
   font-weight: 500;
@@ -434,7 +434,7 @@
   text-align: center;
 }
 
-.cartLoginDialogMessage a {
+.addToCartDialogMessage a {
   font-weight: 700;
   color: var(--teal, #006d77);
   text-decoration: none;
@@ -444,12 +444,12 @@
     border-color 0.15s ease;
 }
 
-.cartLoginDialogMessage a:hover {
+.addToCartDialogMessage a:hover {
   color: var(--teal-deep, #003a41);
   border-bottom-color: rgba(255, 183, 3, 0.85);
 }
 
-.cartLoginDialogActions {
+.addToCartDialogActions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem;
@@ -457,7 +457,7 @@
   align-items: center;
 }
 
-.cartLoginDialogBtnClose {
+.addToCartDialogBtnClose {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -478,14 +478,14 @@
     box-shadow 0.18s ease;
 }
 
-.cartLoginDialogBtnClose:hover {
+.addToCartDialogBtnClose:hover {
   background: var(--gold, #ffb703);
   border-color: rgba(230, 165, 0, 0.6);
   box-shadow: 0 2px 10px rgba(230, 165, 0, 0.35);
   transform: translateY(-1px);
 }
 
-.cartLoginDialogBtnPrimary {
+.addToCartDialogBtnPrimary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -515,7 +515,7 @@
     box-shadow 0.18s ease;
 }
 
-.cartLoginDialogBtnPrimary:hover {
+.addToCartDialogBtnPrimary:hover {
   filter: brightness(1.05);
   transform: translateY(-1px);
   box-shadow:
@@ -529,8 +529,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cartLoginDialogBtnClose:hover,
-  .cartLoginDialogBtnPrimary:hover {
+  .addToCartDialogBtnClose:hover,
+  .addToCartDialogBtnPrimary:hover {
     transform: none;
   }
 
