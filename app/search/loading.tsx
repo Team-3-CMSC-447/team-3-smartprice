@@ -14,7 +14,7 @@ type AddToCartButtonProps = {
   buttonClassName: string;
 };
 
-type DialogKind = null | "login" | "duplicate";
+type DialogKind = null | "login" | "duplicate" | "success";
 
 export function AddToCartButton({
   addAction,
@@ -51,6 +51,10 @@ export function AddToCartButton({
             }
             if (result.ok && result.alreadyInCart) {
               setDialogKind("duplicate");
+              return;
+            }
+            if (result.ok && !result.alreadyInCart) {
+              setDialogKind("success");
               return;
             }
             setDialogKind(null);
@@ -99,6 +103,25 @@ export function AddToCartButton({
                 >
                   Close
                 </button>
+              </div>
+            </>
+          ) : null}
+          {dialogKind === "success" ? (
+            <>
+              <p className={styles.addToCartDialogMessage}>
+                Item added to your cart.
+              </p>
+              <div className={styles.addToCartDialogActions}>
+                <button
+                  type="button"
+                  className={styles.addToCartDialogBtnClose}
+                  onClick={() => dialogRef.current?.close()}
+                >
+                  Close
+                </button>
+                <Link href="/cart" className={styles.addToCartDialogBtnPrimary}>
+                  View cart
+                </Link>
               </div>
             </>
           ) : null}
