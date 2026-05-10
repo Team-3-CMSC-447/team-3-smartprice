@@ -1,3 +1,7 @@
+import Loading, {
+  AddToCartButton,
+  type AddToCartActionResult,
+} from "./loading";
 import { ProductAndLatestPrice } from "@/libs/api/search";
 import { SessionData, sessionOptions } from "@/libs/auth/session";
 import { addItemToUserCart } from "@/libs/database/dao/carts";
@@ -6,16 +10,11 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
-import Loading, { SearchAddToCartButton } from "./loading";
 import styles from "./page.module.css";
-
-export type AddToCartSearchResult =
-  | { ok: true }
-  | { ok: false; loginRequired: true };
 
 export async function addToCartFromSearch(
   productId: number,
-): Promise<AddToCartSearchResult> {
+): Promise<AddToCartActionResult> {
   "use server";
 
   const session = await getIronSession<SessionData>(
@@ -27,9 +26,14 @@ export async function addToCartFromSearch(
     return { ok: false, loginRequired: true };
   }
 
-  addItemToUserCart(userId, productId);
-  revalidatePath("/", "layout");
-  return { ok: true };
+  const outcome = addItemToUserCart(userId, productId);
+  if (!outcome) {
+    return { ok: true, alreadyInCart: false };
+  }
+  if (!outcome.alreadyInCart) {
+    revalidatePath("/", "layout");
+  }
+  return { ok: true, alreadyInCart: outcome.alreadyInCart };
 }
 
 //Add query string on product URLs so when clicking on back to search arrow, it will show products searched before
@@ -88,7 +92,7 @@ function Product(props: ProductAndLatestPrice & { searchReturnQuery: string }) {
           View on retailer site
         </a>
         <div className={styles.cardActions}>
-          <SearchAddToCartButton
+          <AddToCartButton
             addAction={addToCartFromSearch.bind(null, product.id)}
             wrapperClassName={styles.cartActionCol}
             buttonClassName={`cartUiBtn ${styles.cardBtn}`}
