@@ -17,17 +17,40 @@ export interface Cart {
   items: CartItem[] // can be empty
 }
 
+/** Result of adding (or reusing) a cart line for one product. */
+export type AddItemToCartOutcome = {
+  cartItemId: number;
+  alreadyInCart: boolean;
+};
+
 /**
- * Adds a product to a user's cart.
+ * Adds a product to a user's cart, or returns the existing line if it is already there.
  * @param user_id The user ID
  * @param product_id The product ID to add
- * @returns The cart item's ID. Or null if failed.
+ * @returns Row id and whether that row already existed, or null if insert failed.
  */
-export function addItemToUserCart(user_id: number, product_id: number): number | null {
-  const stmt = db.prepare(`INSERT INTO user_cart_items (user_id, product_id) VALUES (?, ?)`);
+export function addItemToUserCart(
+  user_id: number,
+  product_id: number,
+): AddItemToCartOutcome | null {
+  const existing = db
+    .prepare(
+      `SELECT id FROM user_cart_items WHERE user_id = ? AND product_id = ? LIMIT 1`,
+    )
+    .get(user_id, product_id) as { id: number } | undefined;
+  if (existing) {
+    return { cartItemId: existing.id, alreadyInCart: true };
+  }
+
+  const stmt = db.prepare(
+    `INSERT INTO user_cart_items (user_id, product_id) VALUES (?, ?)`,
+  );
   const result = stmt.run(user_id, product_id);
-  if(!result) return null;
-  return result.lastInsertRowid as number;
+  if (!result) return null;
+  return {
+    cartItemId: result.lastInsertRowid as number,
+    alreadyInCart: false,
+  };
 }
 
 /**
