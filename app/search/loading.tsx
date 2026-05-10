@@ -4,33 +4,36 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import styles from "./page.module.css";
 
-type SearchAddToCartButtonProps = {
-  addAction: () => Promise<
-    | { ok: true }
-    | { ok: false; loginRequired: true }
-  >;
+export type AddToCartActionResult =
+  | { ok: false; loginRequired: true }
+  | { ok: true; alreadyInCart: boolean };
+
+type AddToCartButtonProps = {
+  addAction: () => Promise<AddToCartActionResult>;
   wrapperClassName: string;
   buttonClassName: string;
 };
 
-export function SearchAddToCartButton({
+type DialogKind = null | "login" | "duplicate";
+
+export function AddToCartButton({
   addAction,
   wrapperClassName,
   buttonClassName,
-}: SearchAddToCartButtonProps) {
+}: AddToCartButtonProps) {
   const [pending, startTransition] = useTransition();
-  const [needsLogin, setNeedsLogin] = useState(false);
+  const [dialogKind, setDialogKind] = useState<DialogKind>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const el = dialogRef.current;
     if (!el) return;
-    if (needsLogin) {
+    if (dialogKind) {
       if (!el.open) el.showModal();
     } else if (el.open) {
       el.close();
     }
-  }, [needsLogin]);
+  }, [dialogKind]);
 
   return (
     <div className={wrapperClassName}>
@@ -39,14 +42,18 @@ export function SearchAddToCartButton({
         className={buttonClassName}
         disabled={pending}
         onClick={() => {
-          setNeedsLogin(false);
+          setDialogKind(null);
           startTransition(async () => {
             const result = await addAction();
-            if (result.ok) {
-              setNeedsLogin(false);
-            } else if (result.loginRequired) {
-              setNeedsLogin(true);
+            if (!result.ok && result.loginRequired) {
+              setDialogKind("login");
+              return;
             }
+            if (result.ok && result.alreadyInCart) {
+              setDialogKind("duplicate");
+              return;
+            }
+            setDialogKind(null);
           });
         }}
       >
@@ -55,26 +62,46 @@ export function SearchAddToCartButton({
 
       <dialog
         ref={dialogRef}
-        className={styles.cartLoginDialog}
-        onClose={() => setNeedsLogin(false)}
+        className={styles.addToCartDialog}
+        onClose={() => setDialogKind(null)}
       >
-        <div className={styles.cartLoginDialogPanel}>
-          <p className={styles.cartLoginDialogMessage}>
-            Please <Link href="/login">log in</Link> first to add items to your
-            cart.
-          </p>
-          <div className={styles.cartLoginDialogActions}>
-            <button
-              type="button"
-              className={styles.cartLoginDialogBtnClose}
-              onClick={() => dialogRef.current?.close()}
-            >
-              Close
-            </button>
-            <Link href="/login" className={styles.cartLoginDialogBtnPrimary}>
-              Go to login
-            </Link>
-          </div>
+        <div className={styles.addToCartDialogPanel}>
+          {dialogKind === "login" ? (
+            <>
+              <p className={styles.addToCartDialogMessage}>
+                Please <Link href="/login">log in</Link> first to add items to
+                your cart.
+              </p>
+              <div className={styles.addToCartDialogActions}>
+                <button
+                  type="button"
+                  className={styles.addToCartDialogBtnClose}
+                  onClick={() => dialogRef.current?.close()}
+                >
+                  Close
+                </button>
+                <Link href="/login" className={styles.addToCartDialogBtnPrimary}>
+                  Go to login
+                </Link>
+              </div>
+            </>
+          ) : null}
+          {dialogKind === "duplicate" ? (
+            <>
+              <p className={styles.addToCartDialogMessage}>
+                The item is already in cart.
+              </p>
+              <div className={styles.addToCartDialogActions}>
+                <button
+                  type="button"
+                  className={styles.addToCartDialogBtnClose}
+                  onClick={() => dialogRef.current?.close()}
+                >
+                  Close
+                </button>
+              </div>
+            </>
+          ) : null}
         </div>
       </dialog>
     </div>
