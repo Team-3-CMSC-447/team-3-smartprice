@@ -10,11 +10,17 @@ import { cookies } from "next/headers";
 import { revalidatePath, refresh } from "next/cache";
 import styles from "./page.module.css";
 import { addItemToUserCart } from "@/libs/database/dao/carts";
+import {
+  AddToCartButton,
+  type AddToCartActionResult,
+} from "@/app/search/loading";
 
 // Prevent pre-rendering (was getting an error)
 export const dynamic = "force-dynamic";
 
-async function addHistoryItemToCart(productId: number, _formData: FormData) {
+async function addToCartFromHistory(
+  productId: number,
+): Promise<AddToCartActionResult> {
   "use server";
 
   const session = await getIronSession<SessionData>(
@@ -22,10 +28,18 @@ async function addHistoryItemToCart(productId: number, _formData: FormData) {
     sessionOptions,
   );
   const userId = session.user?.id;
-  if (!userId) return;
+  if (!userId) {
+    return { ok: false, loginRequired: true };
+  }
 
-  addItemToUserCart(userId, productId);
-  revalidatePath("/", "layout");
+  const outcome = addItemToUserCart(userId, productId);
+  if (!outcome) {
+    return { ok: true, alreadyInCart: false };
+  }
+  if (!outcome.alreadyInCart) {
+    revalidatePath("/", "layout");
+  }
+  return { ok: true, alreadyInCart: outcome.alreadyInCart };
 }
 
 // Represents a single product from the API
@@ -58,14 +72,11 @@ function Product(product: ProductWithLatestPrice) {
         >
           View on retailer site
         </a>
-        <form
-          action={addHistoryItemToCart.bind(null, product.id)}
-          className={styles.cardActions}
-        >
-          <button type="submit" className={`cartUiBtn ${styles.cardBtn}`}>
-            Add to Cart
-          </button>
-        </form>
+        <AddToCartButton
+          addAction={addToCartFromHistory.bind(null, product.id)}
+          wrapperClassName={styles.cardActions}
+          buttonClassName={`cartUiBtn ${styles.cardBtn}`}
+        />
         <div className={styles.cardActions}>
           <button
             type="button"
