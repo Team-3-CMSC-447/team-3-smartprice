@@ -57,7 +57,7 @@ TypeScript will run during the `build` process and check for any type errors.
 - Official docs (very helpful): `https://nextjs.org/docs`
 
 ### TypeScript
+- Official docs: `https://www.typescriptlang.org/docs/handbook/2/basic-types.html`
 
 ### Contact Information
 - Contact example.email@email.com for any problems or issues with the app.
-- Official docs: `https://www.typescriptlang.org/docs/handbook/2/basic-types.html`
