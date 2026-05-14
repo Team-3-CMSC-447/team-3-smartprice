@@ -55,7 +55,10 @@ describe("Carts DAO Tests", () => {
     // ignore time ordering for this test, so no sleeps
     const productId = createProduct(name, retailer, "1", productCodeType, 5, 100, "a product link", "a thumbnail");
     expect(productId).not.toBeNull();
-    const cartItemToDeleteId = addItemToUserCart(user?.id!, productId!);
+    const cartItemToDeleteId = addItemToUserCart(
+      user?.id!,
+      productId!,
+    )!.cartItemId;
     expect(cartItemToDeleteId).not.toBeNull();
 
     const productId2 = createProduct(name, retailer, "2", productCodeType, 5, 100, "a product link", "a thumbnail");

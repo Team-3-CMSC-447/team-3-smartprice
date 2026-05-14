@@ -142,7 +142,7 @@ describe("Cart page data", () => {
     expect(addItemToUserCart(user!.id, pid2!)).not.toBeNull();
     expect(line1).not.toBeNull();
 
-    deleteItemFromUserCart(line1!);
+    deleteItemFromUserCart(line1!.cartItemId);
 
     const names = buildCartPageRows(user!.id)!.map((r) => r.name);
     expect(names).toEqual(["Two"]);
@@ -168,8 +168,8 @@ describe("Cart page data", () => {
     expect(buildCartPageRows(user!.id)).toEqual([]);
   });
 
-  // Test 6: DAO allows duplicate product_id rows; UI would show two separate lines unless merged in the app layer.
-  test("adding the same product twice yields two lines (page shows both)", () => {
+  // Test 6: duplicate adds for the same product are ignored (one cart line).
+  test("adding the same product twice keeps a single line", () => {
     const user = createUser(
       "cart6@example.com",
       "cartuser6",
@@ -181,11 +181,14 @@ describe("Cart page data", () => {
     const pid = createProduct("Same", "R", "dup", "upc", 5, 1, "l", "t");
     expect(pid).not.toBeNull();
 
-    addItemToUserCart(user!.id, pid!);
-    addItemToUserCart(user!.id, pid!);
+    const first = addItemToUserCart(user!.id, pid!);
+    const second = addItemToUserCart(user!.id, pid!);
+    expect(first).not.toBeNull();
+    expect(second?.cartItemId).toBe(first?.cartItemId);
+    expect(second?.alreadyInCart).toBe(true);
 
     const cart = getUserCart(user!.id);
-    expect(cart!.items).toHaveLength(2);
-    expect(cart!.items.every((i) => i.product_id === pid)).toBe(true);
+    expect(cart!.items).toHaveLength(1);
+    expect(cart!.items[0].product_id).toBe(pid);
   });
 });
