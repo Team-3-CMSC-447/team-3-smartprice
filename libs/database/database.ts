@@ -30,14 +30,20 @@ function initDb() {
       -- The unique username
       username TEXT NOT NULL UNIQUE,
 
-      -- The password hash, in bcrypt
-      password_hash TEXT NOT NULL,
+      -- The password hash, in bcrypt. Nullable for OAuth users.
+      password_hash TEXT,
 
       -- The user's email address
       email TEXT NOT NULL UNIQUE,
 
       -- The user's full name
       name TEXT NOT NULL,
+
+      -- OAuth provider (e.g. 'google') for OAuth-linked accounts
+      oauth_provider TEXT,
+
+      -- OAuth provider's user ID (e.g. Google 'sub')
+      oauth_id TEXT,
 
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -206,3 +212,15 @@ export function clearDatabaseData() {
 }
 
 initDb();
+
+// Migrations for existing databases
+function runMigrations() {
+  const migrations = [
+    `ALTER TABLE users ADD COLUMN oauth_provider TEXT`,
+    `ALTER TABLE users ADD COLUMN oauth_id TEXT`,
+  ];
+  for (const sql of migrations) {
+    try { db.exec(sql); } catch { /* column already exists, ignore */ }
+  }
+}
+runMigrations();

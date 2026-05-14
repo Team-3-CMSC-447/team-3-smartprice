@@ -6,11 +6,10 @@ import {
 } from "@/libs/database/dao/products";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
-import { SessionData, sessionOptions } from "@/libs/auth/session";
 import { addItemToUserCart } from "@/libs/database/dao/carts";
 import { addProductView } from "@/libs/database/dao/productViewedHistory";
-import { getIronSession } from "iron-session";
-import { cookies } from "next/headers";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/libs/auth";
 import styles from "./page.module.css";
 
 const SEARCH_RETURN_KEYS = [
@@ -73,11 +72,8 @@ export default async function Page({
   ) as ProductPriceEntry[];
 
   // Get user's ID
-  const session = await getIronSession<SessionData>(
-    await cookies(),
-    sessionOptions,
-  );
-  const userId = session.user?.id;
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id ? Number(session.user.id) : null;
 
   // If ID is valid then add the product to their history
   if (userId) {
@@ -139,11 +135,8 @@ export default async function Page({
                     onClick={async () => {
                       "use server";
 
-                      const session = await getIronSession<SessionData>(
-                        await cookies(),
-                        sessionOptions,
-                      );
-                      const uid = session.user?.id;
+                      const session = await getServerSession(authOptions);
+                      const uid = session?.user?.id ? Number(session.user.id) : null;
                       if (!uid) return;
 
                       addItemToUserCart(uid, product.id);
