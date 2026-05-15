@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import Loading from "./loading";
 
 // Represents a single product from the API
-export function Product(product: ProductAndLatestPrice) {
+function Product(product: ProductAndLatestPrice) {
     return (
         <div>
             <Link href={`/product/${product.id}`}>
