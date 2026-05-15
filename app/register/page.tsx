@@ -1,38 +1,87 @@
-/*
-This is the page setup for the registration page. 
-List of functions:
-    - grabs first, last, email, username, and password
-    - adds new entry to the database while combining first + last name
-*/
-
 "use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState } from "react";
+import Link from "next/link";
+import { SmartPriceLogo } from "@/components/SmartPriceLogo";
 import styles from "./page.module.css";
 
-export default function RegisterPage() {
-    const router = useRouter()
-    const [error, setError] = useState('')
+function IconUser({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="7" r="4" stroke="currentColor" strokeWidth="1.75" />
+    </svg>
+  );
+}
 
-  // Collect user input
+function IconMail({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect
+        x="2.5"
+        y="4.5"
+        width="19"
+        height="15"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+      <path
+        d="m3 7 9 6 9-6"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconLock({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect
+        x="3"
+        y="11"
+        width="18"
+        height="11"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+      <path
+        d="M7 11V7a5 5 0 0 1 10 0v4"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export default function RegisterPage() {
+  const [error, setError] = useState("");
+
   const [firstname, setFirstname] = useState("");
   const [lastname, setLastname] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
-  // Handle registration
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // If all fields are missing, deny registration
     if (!firstname || !lastname || !email || !username || !password) {
       setError("One or more fields are empty");
       return;
     }
 
-    // Try storing credentials into database
     const name = `${firstname} ${lastname}`;
     const res = await fetch("/api/register", {
       method: "POST",
@@ -40,44 +89,161 @@ export default function RegisterPage() {
       body: JSON.stringify({ email, username, password, name }),
     });
 
-    // Registration failure
     if (!res.ok) {
       setError("Registration failed");
       return;
     }
 
-    router.push("/login");
-  }
-    // Page setup
-    return (
-        <div className={styles.main}>
-            <div className={styles.box}>
-                <form onSubmit={handleRegister}>
-                    <div className={styles.spacing}>
-                        <input type="text" placeholder="First name" value={firstname} onChange={(e) => setFirstname(e.target.value)} className={styles.input}/>
-                    </div>
-                    <div className={styles.spacing}>
-                        <input type="text" placeholder="Last name" value={lastname} onChange={(e) => setLastname(e.target.value)} className={styles.input}/>
-                    </div>
-                    <div className={styles.spacing}>
-                        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={styles.input}/>
-                    </div>
-                    <div className={styles.spacing}>
-                        <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} className={styles.input}/>
-                    </div>
-                    <div className={styles.spacing}>
-                        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className={styles.input}/>
-                    </div>
-                    <button type="submit" className={styles.submit}>
-                        Sign up
-                    </button>
-                    {error && (
-                        <p className={styles.error}>
-                            {error}
-                        </p>
-                    )}
-                </form>
+    window.location.href = "/login";
+  };
+
+  return (
+    <div className={styles.main}>
+      <div className={styles.shell}>
+        <div className={styles.box}>
+          <div className={styles.inner}>
+            <div className={styles.logoEnter}>
+              <div className={styles.logoWrap}>
+                <SmartPriceLogo className={styles.logoWordmark} />
+              </div>
             </div>
+
+            <header className={styles.header}>
+              <p className={styles.kicker}>Join SmartPrice</p>
+              <h1 className={styles.title}>
+                Create your <span className={styles.titleAccent}>account</span>
+              </h1>
+              <div className={styles.divider} aria-hidden />
+              <p className={styles.subtitle}>
+                One account to search, compare, and track the prices you care
+                about.
+              </p>
+            </header>
+
+            <form className={styles.form} onSubmit={handleRegister}>
+              <div className={styles.nameRow}>
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="register-firstname">
+                    First name
+                  </label>
+                  <div className={styles.inputShell}>
+                    <span className={styles.inputIcon}>
+                      <IconUser className={styles.iconSvg} />
+                    </span>
+                    <input
+                      id="register-firstname"
+                      type="text"
+                      name="given-name"
+                      autoComplete="given-name"
+                      placeholder="First name"
+                      value={firstname}
+                      onChange={(e) => setFirstname(e.target.value)}
+                      className={styles.input}
+                    />
+                  </div>
+                </div>
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="register-lastname">
+                    Last name
+                  </label>
+                  <div className={styles.inputShell}>
+                    <span className={styles.inputIcon}>
+                      <IconUser className={styles.iconSvg} />
+                    </span>
+                    <input
+                      id="register-lastname"
+                      type="text"
+                      name="family-name"
+                      autoComplete="family-name"
+                      placeholder="Last name"
+                      value={lastname}
+                      onChange={(e) => setLastname(e.target.value)}
+                      className={styles.input}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="register-email">
+                  Email
+                </label>
+                <div className={styles.inputShell}>
+                  <span className={styles.inputIcon}>
+                    <IconMail className={styles.iconSvg} />
+                  </span>
+                  <input
+                    id="register-email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={styles.input}
+                  />
+                </div>
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="register-username">
+                  Username
+                </label>
+                <div className={styles.inputShell}>
+                  <span className={styles.inputIcon}>
+                    <IconUser className={styles.iconSvg} />
+                  </span>
+                  <input
+                    id="register-username"
+                    type="text"
+                    name="username"
+                    autoComplete="username"
+                    placeholder="Choose a username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className={styles.input}
+                  />
+                </div>
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="register-password">
+                  Password
+                </label>
+                <div className={styles.inputShell}>
+                  <span className={styles.inputIcon}>
+                    <IconLock className={styles.iconSvg} />
+                  </span>
+                  <input
+                    id="register-password"
+                    type="password"
+                    name="new-password"
+                    autoComplete="new-password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className={styles.input}
+                  />
+                </div>
+              </div>
+              <button type="submit" className={styles.submit}>
+                <span className={styles.submitLabel}>Sign up</span>
+              </button>
+              {error ? <p className={styles.error}>{error}</p> : null}
+            </form>
+
+            <footer className={styles.footer}>
+              <p className={styles.footerMuted}>Already have an account?</p>
+              <Link href="/login" className={styles.signInLink}>
+                Sign in
+              </Link>
+            </footer>
+          </div>
         </div>
+      </div>
+
+      <p className={styles.backHome}>
+        <Link href="/" className={styles.backHomeLink}>
+          ← Back to home
+        </Link>
+      </p>
+    </div>
   );
 }

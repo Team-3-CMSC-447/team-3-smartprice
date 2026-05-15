@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getUserById, User } from "@/libs/database/dao/users";
+import { getUserCart } from "@/libs/database/dao/carts";
 import { LogoutButton } from "@/components/LogoutButton";
 import "./globals.css";
 
@@ -35,13 +36,14 @@ export default async function RootLayout({
   );
   const userId = session.user?.id;
   let user: User | null = userId ? getUserById(userId) : null;
+  const cartItemCount =
+    userId != null ? (getUserCart(userId)?.items.length ?? 0) : 0;
 
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <header className="appHeader">
           <div className="navInner">
-          
             {
               // If logged in, then user exists so greet them and show user controls
               user ? (
@@ -50,8 +52,21 @@ export default async function RootLayout({
                   <Link href="/history" className="navBtn">
                     History
                   </Link>
-                  <Link href="/cart" className="navBtn">
+                  <Link
+                    href="/cart"
+                    className="navBtn navCartLink"
+                    aria-label={
+                      cartItemCount > 0
+                        ? `Your cart, ${cartItemCount} ${cartItemCount === 1 ? "item" : "items"}`
+                        : "Your cart"
+                    }
+                  >
                     Your Cart
+                    {cartItemCount > 0 ? (
+                      <span className="navCartBadge">
+                        {cartItemCount > 99 ? "99+" : cartItemCount}
+                      </span>
+                    ) : null}
                   </Link>
                   <LogoutButton />
                 </>
@@ -67,7 +82,7 @@ export default async function RootLayout({
                 </>
               )
             }
-              <Link href="/" className="navBtn">
+            <Link href="/" className="navBtn">
               Home
             </Link>
           </div>
