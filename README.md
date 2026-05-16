@@ -58,3 +58,6 @@ TypeScript will run during the `build` process and check for any type errors.
 
 ### TypeScript
 - Official docs: `https://www.typescriptlang.org/docs/handbook/2/basic-types.html`
+
+### Contact Information
+- Contact example.email@email.com for questions or issues with the app.
